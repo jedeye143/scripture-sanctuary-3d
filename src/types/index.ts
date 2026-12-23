@@ -231,6 +231,7 @@ export type ActivePanel =
   | 'search'
   | 'settings'
   | 'profile'
+  | 'share'
   | 'plaque';
 
 export interface UserAccount {

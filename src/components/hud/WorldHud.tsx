@@ -8,6 +8,7 @@ import {
   Library,
   Search,
   Settings,
+  Share2,
   User,
   Eye,
   EyeOff,
@@ -78,6 +79,7 @@ export const WorldHud: React.FC = () => {
     { panel: 'quests', label: 'Quests', icon: <Compass className="h-3.5 w-3.5" /> },
     { panel: 'quiz', label: 'Quiz', icon: <HelpCircle className="h-3.5 w-3.5" /> },
     { panel: 'favorites', label: 'Favorites', icon: <Heart className="h-3.5 w-3.5" /> },
+    { panel: 'share', label: 'Praise', icon: <Share2 className="h-3.5 w-3.5" /> },
     { panel: 'settings', label: 'Settings', icon: <Settings className="h-3.5 w-3.5" /> },
     { panel: 'profile', label: 'Profile', icon: <User className="h-3.5 w-3.5" /> },
   ];

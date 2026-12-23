@@ -5,6 +5,7 @@ import { WorldHud } from './components/hud/WorldHud';
 import { EntryOverlay } from './components/navigation/EntryOverlay';
 import { ProfileModal } from './components/navigation/ProfileModal';
 import { SettingsModal } from './components/navigation/SettingsModal';
+import { ShareReviewModal } from './components/navigation/ShareReviewModal';
 import { BibleQuizModal } from './components/quests/BibleQuizModal';
 import { QuestsModal } from './components/quests/QuestsModal';
 import { BibleReaderModal } from './components/reader/BibleReaderModal';
@@ -46,6 +47,7 @@ export const App: React.FC = () => {
           <BibleQuizModal />
           <SettingsModal />
           <ProfileModal />
+          <ShareReviewModal />
           <PlaqueModal />
           <BookWorldTransition />
         </div>
