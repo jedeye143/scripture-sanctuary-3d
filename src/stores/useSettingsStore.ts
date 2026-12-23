@@ -10,7 +10,7 @@ import { audioService } from '../services/audioService';
 const SETTINGS_KEY = 'settings';
 
 export const DEFAULT_SETTINGS: UserSettings = {
-  graphicsQuality: 'high',
+  graphicsQuality: 'auto',
   ambientVolume: 0.3,
   sfxVolume: 0.45,
   muted: false,

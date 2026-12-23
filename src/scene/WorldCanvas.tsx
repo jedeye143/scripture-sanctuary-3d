@@ -6,6 +6,7 @@ import { BOOK_WORLD_BY_OSIS } from '../data/bookWorlds';
 import { useBookWorldStore } from '../stores/useBookWorldStore';
 import { useGameStore } from '../stores/useGameStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
+import { resolveGraphicsQuality } from '../utils/graphicsQuality';
 import { InteractableProvider } from './InteractableContext';
 import { LibraryScene } from './LibraryScene';
 import { PlayerController } from './PlayerController';
@@ -35,7 +36,9 @@ export const WorldCanvas: React.FC = () => {
     ? BOOK_WORLD_BY_OSIS[activeBookWorldOsis] ?? null
     : null;
   const activePanel = useGameStore((s) => s.activePanel);
-  const quality = useSettingsStore((s) => s.graphicsQuality);
+  const quality = resolveGraphicsQuality(
+    useSettingsStore((s) => s.graphicsQuality),
+  );
   const setActivePanel = useGameStore((s) => s.setActivePanel);
   const [webglError, setWebglError] = useState(false);
 
@@ -43,8 +46,9 @@ export const WorldCanvas: React.FC = () => {
 
   const webglSupported = useMemo(() => detectWebGL(), []);
 
+  // Tight pixel budgets — phones render far fewer pixels per frame.
   const dpr: [number, number] =
-    quality === 'high' ? [1, 2] : quality === 'medium' ? [1, 1.5] : [0.75, 1];
+    quality === 'high' ? [1, 1.75] : quality === 'medium' ? [1, 1.2] : [0.7, 0.9];
 
   if (!webglSupported || webglError) {
     return (
@@ -83,13 +87,14 @@ export const WorldCanvas: React.FC = () => {
     <div className="fixed inset-0 h-full w-full select-none">
       <Canvas
         frameloop={isOverlayActive ? 'demand' : 'always'}
-        shadows={quality !== 'low'}
+        shadows={quality === 'high'}
         dpr={dpr}
         camera={{ fov: 60, near: 0.1, far: 140 }}
         gl={{
-          antialias: quality !== 'low',
+          antialias: quality === 'high',
           powerPreference: 'high-performance',
-          preserveDrawingBuffer: true,
+          preserveDrawingBuffer: false,
+          stencil: false,
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.08,
         }}

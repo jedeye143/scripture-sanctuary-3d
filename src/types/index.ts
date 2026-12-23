@@ -170,7 +170,7 @@ export interface QuizAttemptSummary {
   timestamp: number;
 }
 
-export type GraphicsQuality = 'low' | 'medium' | 'high';
+export type GraphicsQuality = 'low' | 'medium' | 'high' | 'auto';
 
 export interface UserSettings {
   graphicsQuality: GraphicsQuality;

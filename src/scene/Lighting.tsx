@@ -3,15 +3,17 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useSettingsStore } from '../stores/useSettingsStore';
+import { resolveGraphicsQuality } from '../utils/graphicsQuality';
 
 export const LibraryLighting: React.FC = () => {
-  const quality = useSettingsStore((s) => s.graphicsQuality);
+  const quality = resolveGraphicsQuality(
+    useSettingsStore((s) => s.graphicsQuality),
+  );
   const reducedMotion = useSettingsStore((s) => s.reducedMotion);
   const dustRef = useRef<THREE.Points>(null);
 
-  const shadowMapSize =
-    quality === 'high' ? 2048 : quality === 'medium' ? 1024 : 512;
-  const castShadows = quality !== 'low';
+  const shadowMapSize = quality === 'high' ? 2048 : 1024;
+  const castShadows = quality === 'high';
 
   const dustGeometry = useMemo(() => {
     const count = quality === 'low' ? 140 : quality === 'medium' ? 300 : 500;
@@ -39,7 +41,8 @@ export const LibraryLighting: React.FC = () => {
       <fog attach="fog" args={['#18110c', 26, 76]} />
 
       {/* Offline Procedural IBL Environment for luminous marble, brass, and leather reflections */}
-      <Environment frames={1} resolution={256}>
+      {quality !== 'low' && (
+      <Environment frames={1} resolution={quality === 'high' ? 256 : 128}>
         <color attach="background" args={['#1d140e']} />
         {/* Warm golden oculus ring */}
         <Lightformer
@@ -85,6 +88,7 @@ export const LibraryLighting: React.FC = () => {
           scale={[40, 48, 1]}
         />
       </Environment>
+      )}
 
       {/* Warm cathedral base fill */}
       <hemisphereLight args={['#fae3ba', '#2e1f14', 0.85]} />

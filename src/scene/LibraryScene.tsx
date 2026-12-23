@@ -11,10 +11,11 @@ import type { InteractableTarget, WorldId } from '../types';
 import { BibleBookObject, UprightShelfBooks } from './BibleBookObject';
 import { BookendsInstanced, BookshelfStack } from './Bookshelf';
 import { CatalogPortal } from './CatalogPortal';
+import { getFrescoTexture } from './frescoTextures';
+import { getScriptureBannerTexture } from './bannerTextures';
 import { Interactable, useInteractableRegistry } from './InteractableContext';
 import { LibraryLighting } from './Lighting';
 import {
-  getBannerTexture,
   getIlluminatedPageTexture,
   getLimestoneTexture,
   getMarbleCompassTexture,
@@ -285,6 +286,41 @@ const NaveReadingBench: React.FC<{
   </group>
 );
 
+// Framed illuminated-manuscript fresco hung flush on a library wall.
+// Local +Z faces into the room; caller supplies world position + yaw.
+const WallFresco: React.FC<{
+  position: [number, number, number];
+  rotationY: number;
+  variant: number;
+}> = ({ position, rotationY, variant }) => {
+  const artTex = useMemo(() => getFrescoTexture(variant), [variant]);
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      {/* Dark walnut frame backing */}
+      <mesh castShadow>
+        <boxGeometry args={[3.2, 3.4, 0.14]} />
+        <meshStandardMaterial color="#2e1d10" roughness={0.62} />
+      </mesh>
+      {/* Gold keyline border */}
+      <mesh position={[0, 0, 0.075]}>
+        <planeGeometry args={[2.98, 3.18]} />
+        <meshStandardMaterial color="#b8862e" metalness={0.65} roughness={0.35} />
+      </mesh>
+      {/* The fresco itself */}
+      <mesh position={[0, 0, 0.085]}>
+        <planeGeometry args={[2.8, 3.04]} />
+        <meshStandardMaterial
+          map={artTex}
+          roughness={0.55}
+          emissive="#8a6428"
+          emissiveMap={artTex}
+          emissiveIntensity={0.14}
+        />
+      </mesh>
+    </group>
+  );
+};
+
 const WorldPortalArch: React.FC<{
   worldId: WorldId;
   position: [number, number, number];
@@ -543,14 +579,29 @@ export const LibraryScene: React.FC = () => {
     return geo;
   }, []);
 
-  const otBannerTex = useMemo(
-    () => getBannerTexture('OLD TESTAMENT', 'XXXIX BOOKS · WEST WING'),
-    [],
-  );
-  const ntBannerTex = useMemo(
-    () => getBannerTexture('NEW TESTAMENT', 'XXVII BOOKS · EAST WING'),
-    [],
-  );
+  // Eight illustrated scripture banners — four per wing, aligned with
+  // NAV_PILLARS order: W(z18), E(z18), W(z10), E(z10), W(z2), E(z2), W(z-6), E(z-6)
+  const pillarBannerTexs = useMemo(() => {
+    const westSpecs: Array<[string, string, number]> = [
+      ['GENESIS', 'THE BEGINNING', 0],
+      ['EXODUS', 'DELIVERANCE', 1],
+      ['THE KINGDOMS', 'LION OF JUDAH', 3],
+      ['WISDOM', 'BOOKS OF POETRY', 5],
+    ];
+    const eastSpecs: Array<[string, string, number]> = [
+      ['MATTHEW', 'THE STAR', 2],
+      ['RESURRECTION', 'THE EMPTY TOMB', 4],
+      ['THE CHURCH', 'FISHERS OF MEN', 6],
+      ['REVELATION', 'THE LAMB', 8],
+    ];
+    const west = westSpecs.map(([t, s, e]) =>
+      getScriptureBannerTexture(t, s, e),
+    );
+    const east = eastSpecs.map(([t, s, e]) =>
+      getScriptureBannerTexture(t, s, e),
+    );
+    return [west[0], east[0], west[1], east[1], west[2], east[2], west[3], east[3]];
+  }, []);
   const centralSignTex = useMemo(
     () =>
       getSignageTexture(
@@ -726,6 +777,40 @@ export const LibraryScene: React.FC = () => {
               <meshStandardMaterial color="#9e763e" metalness={0.6} roughness={0.35} />
             </mesh>
           </group>
+        ))}
+
+        {/* ================= WALL FRESCO GALLERY =================
+            Illuminated-manuscript artworks hung in the clear wall bands
+            between the stained-glass lancets and above the wainscoting. */}
+        {[
+          // West wall (faces +X) — clear bands only: mezzanine edge → first
+          // window, and south of the bookshelf stacks → south wall corner
+          { p: [-25.78, 4.15, -18] as [number, number, number], ry: Math.PI / 2, v: 0 },
+          { p: [-25.78, 4.15, 21] as [number, number, number], ry: Math.PI / 2, v: 3 },
+          { p: [-25.78, 4.15, 24] as [number, number, number], ry: Math.PI / 2, v: 5 },
+          // East wall (faces -X)
+          { p: [25.78, 4.15, -18] as [number, number, number], ry: -Math.PI / 2, v: 4 },
+          { p: [25.78, 4.15, 21] as [number, number, number], ry: -Math.PI / 2, v: 1 },
+          { p: [25.78, 4.15, 24] as [number, number, number], ry: -Math.PI / 2, v: 2 },
+          // North wall above the mezzanine deck (faces +Z)
+          { p: [-22, 7.4, -31.72] as [number, number, number], ry: 0, v: 2 },
+          { p: [-15, 7.4, -31.72] as [number, number, number], ry: 0, v: 5 },
+          { p: [15, 7.4, -31.72] as [number, number, number], ry: 0, v: 0 },
+          { p: [22, 7.4, -31.72] as [number, number, number], ry: 0, v: 3 },
+          // South wall above the entrance (faces -Z)
+          { p: [-24, 5.6, 25.74] as [number, number, number], ry: Math.PI, v: 1 },
+          { p: [-18, 5.6, 25.74] as [number, number, number], ry: Math.PI, v: 4 },
+          { p: [-12, 5.6, 25.74] as [number, number, number], ry: Math.PI, v: 0 },
+          { p: [12, 5.6, 25.74] as [number, number, number], ry: Math.PI, v: 3 },
+          { p: [18, 5.6, 25.74] as [number, number, number], ry: Math.PI, v: 5 },
+          { p: [24, 5.6, 25.74] as [number, number, number], ry: Math.PI, v: 2 },
+        ].map((f, i) => (
+          <WallFresco
+            key={`fresco-${i}`}
+            position={f.p}
+            rotationY={f.ry}
+            variant={f.v}
+          />
         ))}
 
         {/* Longitudinal Nave Colonnade Entablature Beams resting atop Pillars */}
@@ -1027,8 +1112,8 @@ export const LibraryScene: React.FC = () => {
               </mesh>
             </group>
 
-            {/* Hanging Wing Banners on middle colonnade pillars */}
-            {pz === 10 && (
+            {/* Hanging Illustrated Scripture Banners on every colonnade pillar */}
+            {pillarBannerTexs[i] && (
               <group position={[px < 0 ? -0.05 : 0.05, 8.3, 0.64]}>
                 <mesh position={[0, 1.85, 0]}>
                   <cylinderGeometry args={[0.04, 0.04, 1.9, 10]} />
@@ -1037,7 +1122,7 @@ export const LibraryScene: React.FC = () => {
                 <mesh>
                   <planeGeometry args={[1.7, 3.7]} />
                   <meshStandardMaterial
-                    map={px < 0 ? otBannerTex : ntBannerTex}
+                    map={pillarBannerTexs[i]}
                     roughness={0.82}
                     side={THREE.DoubleSide}
                   />

@@ -43,7 +43,7 @@ export const SettingsModal: React.FC = () => {
             <div className="flex items-center justify-between gap-4">
               <span>Quality Preset</span>
               <div className="flex border border-[#c9a252]/30">
-                {(['low', 'medium', 'high'] as GraphicsQuality[]).map((q, i) => (
+                {(['auto', 'low', 'medium', 'high'] as GraphicsQuality[]).map((q, i) => (
                   <button
                     key={q}
                     type="button"

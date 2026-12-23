@@ -8,6 +8,7 @@ import { useBibleStore } from '../stores/useBibleStore';
 import { useGameStore } from '../stores/useGameStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import { interactWithWorldBook } from '../utils/bookInteraction';
+import { resolveGraphicsQuality } from '../utils/graphicsQuality';
 import { Interactable, useInteractableRegistry } from './InteractableContext';
 import {
   buildSpineAtlases,
@@ -403,7 +404,9 @@ const UprightVolumeMesh: React.FC<UprightVolumeMeshProps> = React.memo(
 );
 
 export const UprightShelfBooks: React.FC = () => {
-  const quality = useSettingsStore((s) => s.graphicsQuality);
+  const quality = resolveGraphicsQuality(
+    useSettingsStore((s) => s.graphicsQuality),
+  );
   const interactTargetId = useGameStore((s) => s.interactTarget?.id);
 
   const meshMapRef = useRef<Map<string, THREE.Mesh>>(new Map());
