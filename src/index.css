@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-walnut-950: #130e0b;
+  --color-walnut-900: #1c140f;
+  --color-walnut-800: #291d15;
+  --color-walnut-700: #3a291e;
+  --color-cream-50: #fbf6ec;
+  --color-cream-100: #f3ebd9;
+  --color-cream-200: #e5d8bf;
+  --color-gold-300: #e1c685;
+  --color-gold-400: #c9a252;
+  --color-gold-500: #ab8438;
+  --color-bronze-500: #7f603a;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    background-color: #130e0b;
+    color: #f3ebd9;
+    font-family: var(--font-sans);
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Safe-area helpers for notched phones & gesture navigation bars */
+.safe-pad {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+  padding-right: max(0.5rem, env(safe-area-inset-right));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-left: max(0.5rem, env(safe-area-inset-left));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.font-serif-scripture {
+  font-family: var(--font-serif);
+}
+
+.font-sans-ui {
+  font-family: var(--font-sans);
+}
+
+/* Subtle architectural scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(19, 14, 11, 0.4);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(201, 162, 82, 0.35);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 162, 82, 0.55);
+}

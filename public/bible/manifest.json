@@ -1,0 +1,77 @@
+[
+  {
+    "slug": "kjv",
+    "shortName": "KJV",
+    "name": "King James Version",
+    "language": "en",
+    "year": 1769,
+    "license": "public-domain",
+    "licenseNote": "Public domain worldwide (1611, Oxford 1769 standard text).",
+    "attribution": null,
+    "stats": {
+      "books": 66,
+      "chapters": 1189,
+      "verses": 31102
+    }
+  },
+  {
+    "slug": "web",
+    "shortName": "WEB",
+    "name": "World English Bible",
+    "language": "en",
+    "year": 2000,
+    "license": "public-domain",
+    "licenseNote": "Released into the public domain by Rainbow Missions, Inc.",
+    "attribution": null,
+    "stats": {
+      "books": 66,
+      "chapters": 1189,
+      "verses": 31098
+    }
+  },
+  {
+    "slug": "asv",
+    "shortName": "ASV",
+    "name": "American Standard Version",
+    "language": "en",
+    "year": 1901,
+    "license": "public-domain",
+    "licenseNote": "Public domain in the United States and worldwide.",
+    "attribution": null,
+    "stats": {
+      "books": 66,
+      "chapters": 1189,
+      "verses": 31086
+    }
+  },
+  {
+    "slug": "dra",
+    "shortName": "DRA",
+    "name": "Douay-Rheims American Edition",
+    "language": "en",
+    "year": 1899,
+    "license": "public-domain",
+    "licenseNote": "Public domain (1899 American edition of the Challoner revision).",
+    "attribution": null,
+    "stats": {
+      "books": 66,
+      "chapters": 1197,
+      "verses": 31438
+    }
+  },
+  {
+    "slug": "geneva1599",
+    "shortName": "GNV",
+    "name": "Geneva Bible 1599",
+    "language": "en",
+    "year": 1599,
+    "license": "public-domain",
+    "licenseNote": "Public domain (1599 edition).",
+    "attribution": null,
+    "stats": {
+      "books": 66,
+      "chapters": 1189,
+      "verses": 31090
+    }
+  }
+]
