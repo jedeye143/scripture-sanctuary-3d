@@ -135,12 +135,12 @@ function paginateVerses(
   // Cormorant Garamond is a condensed serif (~0.385em average glyph width)
   const charsPerLine = Math.max(22, Math.floor(textW / (effFont * 0.385)));
   const linePx = effFont * (isMobileSingle || isShortLaptop ? 1.46 : 1.6);
-  // Match actual rendered header + footer + vertical padding
-  const chromeH = isMobileSingle ? 78 : isShortLaptop ? 82 : 102;
-  const bodyHeight = Math.max(220, spreadH - chromeH);
+  // Match actual rendered header + footer + vertical padding with safe breathing room
+  const chromeH = isMobileSingle ? 88 : isShortLaptop ? 96 : 114;
+  const bodyHeight = Math.max(200, (spreadH - chromeH) * 0.94);
   const firstPageHeight = Math.max(
-    160,
-    bodyHeight - (isMobileSingle ? 60 : isShortLaptop ? 66 : 86),
+    140,
+    bodyHeight - (isMobileSingle ? 64 : isShortLaptop ? 72 : 90),
   );
   // Actual vertical gap + py-1 between verses
   const verseGap = isMobileSingle || isShortLaptop ? 10 : 14;
@@ -276,9 +276,10 @@ const PageSheetFace: React.FC<PageSheetFaceProps> = React.memo(
           )}
         </div>
 
-        {/* Page Body */}
+        {/* Page Body — keyed per page so every turn resets scrollTop cleanly to 0 */}
         <div
-          className="relative z-10 flex-1 min-h-0 overflow-y-auto pr-0.5 sm:pr-2 [scrollbar-width:thin]"
+          key={`${snapshot.osis}:${snapshot.chapterNum}:${snapshot.pageNumber}`}
+          className="relative z-10 flex-1 min-h-0 overflow-y-auto pt-0.5 pr-0.5 sm:pr-2 [scrollbar-width:thin]"
         >
           {snapshot.isFirstPageOfChapter && (
             <header className="mb-2 sm:mb-3 [@media(max-height:740px)]:mb-2 border-b border-[#c9a252]/25 pb-1.5 sm:pb-2.5 [@media(max-height:740px)]:pb-1.5">
@@ -662,7 +663,7 @@ export const BibleReaderModal: React.FC = () => {
       requestAnimationFrame(() => {
         verseRefs.current
           .get(target)
-          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
     } else if (target === 'end') {
       setSpreadIndex(Math.max(0, totalSpreads - 1));
