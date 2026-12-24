@@ -154,8 +154,10 @@ export const EntryOverlay: React.FC = () => {
 
       {/* Bottom Architectural Hairline Destination Rail + Quiet Utility Bar */}
       <footer className="space-y-4">
-        {/* Destination Tabs */}
-        <div className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar border-b border-[#e8cfa0]/18 pb-2.5">
+        {/* Destination Tabs (subtle right-edge fade hints at horizontal scroll on narrow screens) */}
+        <div className="relative border-b border-[#e8cfa0]/18">
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#0f0a07] to-transparent sm:hidden" />
+          <div className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar pb-2.5 pr-8 sm:pr-0">
           {availablePlaces.map((wid) => {
             const active = selectedPlace === wid;
             return (
@@ -189,6 +191,7 @@ export const EntryOverlay: React.FC = () => {
             <Map className="h-4 w-4" />
             All 66 Worlds
           </button>
+          </div>
         </div>
 
         {/* Quiet Navigation & Controls Row */}
