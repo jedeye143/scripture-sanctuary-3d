@@ -125,21 +125,23 @@ function paginateVerses(
 
   const pageW = isTwoPage ? spreadW / 2 : spreadW;
   const isMobileSingle = !isTwoPage;
+  const isShortLaptop = isTwoPage && spreadH < 480;
   // Match actual rendered mobile CSS: clamp(14px, 4vw, fontSize) with tight padding & leading-1.48
   const effFont = isMobileSingle
     ? Math.min(fontSize, Math.max(14, (spreadW * 4) / 100))
     : fontSize;
-  const horizPad = isMobileSingle ? 36 : pageW < 420 ? 52 : 96;
+  const horizPad = isMobileSingle ? 36 : pageW < 420 ? 48 : 84;
   const textW = Math.max(140, pageW - horizPad);
-  const charsPerLine = Math.max(20, Math.floor(textW / (effFont * 0.445)));
-  const linePx = effFont * (isMobileSingle ? 1.48 : 1.72);
-  // Match actual rendered header (~28px) + footer (~36px) + vertical padding (~20px) on mobile
-  const bodyHeight = Math.max(200, spreadH - (isMobileSingle ? 86 : 126));
+  const charsPerLine = Math.max(20, Math.floor(textW / (effFont * 0.43)));
+  const linePx = effFont * (isMobileSingle || isShortLaptop ? 1.48 : 1.66);
+  // Match actual rendered header + footer + vertical padding
+  const chromeH = isMobileSingle ? 86 : isShortLaptop ? 94 : 114;
+  const bodyHeight = Math.max(200, spreadH - chromeH);
   const firstPageHeight = Math.max(
     140,
-    bodyHeight - (isMobileSingle ? 68 : 112),
+    bodyHeight - (isMobileSingle ? 68 : isShortLaptop ? 76 : 100),
   );
-  const verseGap = isMobileSingle ? 8 : 16;
+  const verseGap = isMobileSingle || isShortLaptop ? 8 : 12;
 
   const pages: BibleVerse[][] = [];
   let current: BibleVerse[] = [];
@@ -242,7 +244,7 @@ const PageSheetFace: React.FC<PageSheetFaceProps> = React.memo(
 
     return (
       <div
-        className={`relative flex h-full min-h-0 flex-col justify-between px-2.5 sm:px-9 py-2.5 sm:py-5 ${
+        className={`relative flex h-full min-h-0 flex-col justify-between px-2.5 sm:px-7 py-2.5 sm:py-4 [@media(max-height:740px)]:py-2.5 [@media(max-height:740px)]:sm:px-6 ${
           isTwoPage && side === 'left' ? 'border-r border-black/15' : ''
         }`}
       >
@@ -277,21 +279,21 @@ const PageSheetFace: React.FC<PageSheetFaceProps> = React.memo(
           className="relative z-10 flex-1 min-h-0 overflow-y-auto pr-0.5 sm:pr-2 [scrollbar-width:thin]"
         >
           {snapshot.isFirstPageOfChapter && (
-            <header className="mb-2 sm:mb-4 border-b border-[#c9a252]/25 pb-1.5 sm:pb-3">
+            <header className="mb-2 sm:mb-3 [@media(max-height:740px)]:mb-2 border-b border-[#c9a252]/25 pb-1.5 sm:pb-2.5 [@media(max-height:740px)]:pb-1.5">
               <div className="text-[8px] sm:text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#b88d3a]">
                 {snapshot.category}
               </div>
-              <h2 className="mt-0.5 font-serif-scripture text-base sm:text-3xl font-semibold leading-tight">
+              <h2 className="mt-0.5 font-serif-scripture text-base sm:text-3xl [@media(max-height:740px)]:sm:text-2xl font-semibold leading-tight">
                 {snapshot.bookName} {snapshot.chapterNum}
               </h2>
-              <p className="mt-0.5 hidden sm:block text-xs opacity-70">
+              <p className="mt-0.5 hidden sm:block [@media(max-height:740px)]:hidden text-xs opacity-70">
                 {snapshot.description}
               </p>
             </header>
           )}
 
           {snapshot.verses.length > 0 ? (
-            <div className="space-y-1.5 sm:space-y-2.5 font-serif-scripture leading-[1.48] sm:leading-[1.72]">
+            <div className="space-y-1.5 sm:space-y-2 [@media(max-height:740px)]:sm:space-y-1.5 font-serif-scripture leading-[1.48] sm:leading-[1.64] [@media(max-height:740px)]:sm:leading-[1.48]">
               {snapshot.verses.map((v) => {
                 const key = `${snapshot.osis}:${snapshot.chapterNum}:${v.number}`;
                 const hl = highlights[key];
@@ -585,7 +587,7 @@ export const BibleReaderModal: React.FC = () => {
       ro.disconnect();
       window.removeEventListener('resize', syncSpreadMetrics);
     };
-  }, [activePanel, isTwoPage, selectedVerse, syncSpreadMetrics]);
+  }, [activePanel, isTwoPage, selectedVerse, activeVerseNum, syncSpreadMetrics]);
 
   // Fetch chapter text
   useEffect(() => {
@@ -1389,7 +1391,7 @@ export const BibleReaderModal: React.FC = () => {
 
       {/* VERSE ACTION RIBBON */}
       {selectedVerseObj && !isCoverInspecting && !isWaitingChapter && !isAnimatingOpening && (
-        <div className="relative z-20 mb-2 flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 border border-[#c9a252]/30 bg-[#1e1510] px-4 py-1.5 text-xs text-[#f3ebd9]">
+        <div className="relative z-20 mb-1.5 flex w-full max-w-6xl shrink-0 flex-wrap items-center justify-between gap-2 border border-[#c9a252]/30 bg-[#1e1510]/95 px-3 py-1 text-xs text-[#f3ebd9]">
           <div className="font-medium">
             {bookMeta.name} {selectedChapter}:{selectedVerseObj.number}
             {sharedFeedback && (
@@ -1576,7 +1578,7 @@ export const BibleReaderModal: React.FC = () => {
           {/* Parchment Pages Surface */}
           <div
             ref={parchmentRef}
-            className={`relative grid h-full w-full flex-1 overflow-visible border ${
+            className={`relative grid h-full w-full flex-1 min-h-0 overflow-visible border ${
               isTwoPage ? 'grid-cols-2' : 'grid-cols-1'
             } ${
               isLight
