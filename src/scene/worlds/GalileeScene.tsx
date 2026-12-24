@@ -22,6 +22,7 @@ import {
 } from '../proceduralTextures';
 import { ReturnPortalArch } from './ReturnPortalArch';
 import { StoneScriptureMonument } from './StoneScriptureMonument';
+import { RealisticTree } from './RealisticTrees';
 
 const GALILEE_SKY_VERT = /* glsl */ `
   varying vec3 vWorldPos;
@@ -530,36 +531,15 @@ export const GalileeScene: React.FC = () => {
 
       {/* Sculpted Mediterranean Olive & Cypress Trees */}
       {SHORE_TREES.map((t, i) => (
-        <group key={i} position={t.pos} scale={t.sc}>
-          <CylinderCollider args={[1.5, 0.32]} position={[0, 1.5, 0]} />
-          <mesh position={[0, 1.35, 0]} castShadow>
-            <cylinderGeometry args={[0.18, 0.32, 2.7, 9]} />
-            <meshStandardMaterial map={barkTex} color="#6b4d34" roughness={0.92} />
-          </mesh>
-          {t.cypress ? (
-            <>
-              <mesh position={[0, 3.0, 0]} castShadow>
-                <coneGeometry args={[1.05, 2.3, 9]} />
-                <meshStandardMaterial map={leafTex} color="#31592c" roughness={0.82} />
-              </mesh>
-              <mesh position={[0, 4.6, 0]} castShadow>
-                <coneGeometry args={[0.78, 2.0, 9]} />
-                <meshStandardMaterial map={leafTex} color="#447238" roughness={0.82} />
-              </mesh>
-            </>
-          ) : (
-            <>
-              <mesh position={[0, 3.4, 0]} scale={[1.55, 0.98, 1.5]} castShadow>
-                <icosahedronGeometry args={[0.92, 1]} />
-                <meshStandardMaterial map={leafTex} color="#547f3d" roughness={0.8} />
-              </mesh>
-              <mesh position={[0.95, 3.0, -0.4]} scale={[1.15, 0.8, 1.1]} castShadow>
-                <icosahedronGeometry args={[0.9, 1]} />
-                <meshStandardMaterial map={leafTex} color="#446b32" roughness={0.8} />
-              </mesh>
-            </>
-          )}
-        </group>
+        <RealisticTree
+          key={i}
+          position={t.pos}
+          scale={t.sc}
+          style={t.cypress ? 'cypress' : 'olive'}
+          barkTex={barkTex}
+          leafTex={leafTex}
+          rotationY={i * 1.4}
+        />
       ))}
 
       {/* Soft Morning Sea Mist Particles */}

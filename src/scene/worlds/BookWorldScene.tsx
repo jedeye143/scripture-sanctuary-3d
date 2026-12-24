@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
-import { CuboidCollider, CylinderCollider } from '@react-three/rapier';
+import { CuboidCollider } from '@react-three/rapier';
 import * as THREE from 'three';
 import { BIBLE_BOOKS, BOOK_BY_OSIS } from '../../data/bibleBooks';
 import { TRANSLATION_EDITIONS } from '../../data/shelfVolumes';
@@ -18,6 +18,7 @@ import { useGameStore } from '../../stores/useGameStore';
 import { interactWithWorldBook } from '../../utils/bookInteraction';
 import { Interactable } from '../InteractableContext';
 import { BookLandmark } from './landmarks/BookLandmarkRouter';
+import { RealisticTree } from './RealisticTrees';
 import {
   getBookCoverTexture,
   getEdenBarkTexture,
@@ -517,103 +518,16 @@ const WorldTree: React.FC<{
   style: BookWorldTreeStyle;
   barkTex: THREE.CanvasTexture;
   leafTex: THREE.CanvasTexture;
-}> = ({ position, scale, style, barkTex, leafTex }) => {
-  if (style === 'none') return null;
-
-  if (style === 'palm') {
-    return (
-      <group position={position} scale={scale}>
-        <CylinderCollider args={[1.6, 0.25]} position={[0, 1.6, 0]} />
-        <mesh position={[0, 2.25, 0]} rotation={[0.06, 0, 0.07]} castShadow>
-          <cylinderGeometry args={[0.13, 0.26, 4.5, 9]} />
-          <meshStandardMaterial map={barkTex} color="#7e5b3a" roughness={0.92} />
-        </mesh>
-        {[0, 0.89, 1.79, 2.69, 3.59, 4.49, 5.39].map((a, i) => (
-          <mesh
-            key={i}
-            position={[Math.cos(a) * 1.0, 4.35, Math.sin(a) * 1.0]}
-            rotation={[Math.sin(a) * 0.58, -a, Math.cos(a) * 0.58]}
-            castShadow
-          >
-            <coneGeometry args={[0.42, 2.35, 5]} />
-            <meshStandardMaterial map={leafTex} color="#4d7c36" roughness={0.8} />
-          </mesh>
-        ))}
-      </group>
-    );
-  }
-
-  if (style === 'cypress' || style === 'cedar') {
-    const colorA = style === 'cedar' ? '#2c5433' : '#31592c';
-    const colorB = style === 'cedar' ? '#3d6e45' : '#46783b';
-    return (
-      <group position={position} scale={scale}>
-        <CylinderCollider args={[1.6, 0.3]} position={[0, 1.6, 0]} />
-        <mesh position={[0, 1.25, 0]} castShadow>
-          <cylinderGeometry args={[0.16, 0.29, 2.5, 9]} />
-          <meshStandardMaterial map={barkTex} color="#5e432e" roughness={0.94} />
-        </mesh>
-        {[
-          [0, 3.0, 0, style === 'cedar' ? 1.78 : 1.08, 2.25, colorA],
-          [0, 4.55, 0, style === 'cedar' ? 1.4 : 0.88, 2.0, colorB],
-          [0, 5.95, 0, style === 'cedar' ? 0.96 : 0.6, 1.6, colorA],
-          [0, 7.0, 0, style === 'cedar' ? 0.52 : 0.32, 1.0, colorB],
-        ].map(([x, y, z, r, h, c], i) => (
-          <mesh key={i} position={[x as number, y as number, z as number]} castShadow>
-            <coneGeometry args={[r as number, h as number, 10]} />
-            <meshStandardMaterial map={leafTex} color={c as string} roughness={0.82} />
-          </mesh>
-        ))}
-      </group>
-    );
-  }
-
-  const isBlossom = style === 'blossom';
-  const colors = isBlossom
-    ? ['#ecc8cf', '#f5dfe3', '#d9b0ba', '#89ad63']
-    : ['#4a7436', '#5d8843', '#3c612d', '#6d994e'];
-
-  return (
-    <group position={position} scale={scale}>
-      <CylinderCollider args={[1.4, 0.32]} position={[0, 1.4, 0]} />
-      <mesh position={[0, 1.45, 0]} castShadow>
-        <cylinderGeometry args={[0.2, 0.36, 2.9, 10]} />
-        <meshStandardMaterial map={barkTex} color="#6b4d34" roughness={0.93} />
-      </mesh>
-      {[0, 2.1, 4.2].map((a, i) => (
-        <mesh
-          key={`b-${i}`}
-          position={[Math.cos(a) * 0.5, 2.65, Math.sin(a) * 0.5]}
-          rotation={[Math.sin(a) * 0.58, a, -Math.cos(a) * 0.58]}
-          castShadow
-        >
-          <cylinderGeometry args={[0.07, 0.13, 1.35, 7]} />
-          <meshStandardMaterial map={barkTex} color="#664830" roughness={0.92} />
-        </mesh>
-      ))}
-      {[
-        [0, 3.7, 0, 1.62, 1.04, colors[0]],
-        [-1.0, 3.22, 0.6, 1.2, 0.82, colors[1]],
-        [1.05, 3.3, -0.52, 1.24, 0.84, colors[2]],
-        [0.15, 4.3, 0.25, 1.12, 0.72, colors[3]],
-      ].map(([x, y, z, sx, sy, c], i) => (
-        <mesh
-          key={i}
-          position={[x as number, y as number, z as number]}
-          scale={[sx as number, sy as number, sx as number]}
-          castShadow
-        >
-          <icosahedronGeometry args={[0.92, 1]} />
-          <meshStandardMaterial
-            map={isBlossom && i < 3 ? undefined : leafTex}
-            color={c as string}
-            roughness={0.8}
-          />
-        </mesh>
-      ))}
-    </group>
-  );
-};
+}> = ({ position, scale, style, barkTex, leafTex }) => (
+  <RealisticTree
+    position={position}
+    scale={scale}
+    style={style}
+    barkTex={barkTex}
+    leafTex={leafTex}
+    rotationY={position[0] * 0.7 + position[2] * 0.4}
+  />
+);
 
 // =========================================================================
 // DISCOVERY MONUMENT (Press E -> Complete Discovery & Open Cited Scripture)
@@ -633,7 +547,7 @@ const DiscoveryMonument: React.FC<{
     (s) => s.markDiscoveryComplete,
   );
   const pushNotification = useGameStore((s) => s.pushNotification);
-  const beaconRef = useRef<THREE.Mesh>(null);
+  const beaconRef = useRef<THREE.Group>(null);
 
   const plaqueTex = useMemo(
     () =>
@@ -664,31 +578,53 @@ const DiscoveryMonument: React.FC<{
 
   return (
     <group position={discovery.position}>
-      <CuboidCollider args={[0.45, 0.7, 0.45]} position={[0, 0.7, 0]} />
+      <CuboidCollider args={[0.5, 0.75, 0.5]} position={[0, 0.75, 0]} />
       {/* Subtle Glowing Floor Ring Beacon */}
-      <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.82, 0.98, 28]} />
+      <mesh position={[0, 0.055, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.78, 0.92, 32]} />
         <meshStandardMaterial
           color={completed ? '#8ad492' : config.palette.accentColor}
           emissive={completed ? '#4d9654' : config.palette.accentColor}
-          emissiveIntensity={0.6}
+          emissiveIntensity={0.55}
           roughness={0.35}
         />
       </mesh>
-      <mesh position={[0, 0.1, 0]} castShadow receiveShadow>
-        <boxGeometry args={[1.08, 0.2, 1.08]} />
-        <meshStandardMaterial color="#d8cbb2" roughness={0.56} />
+      {/* Stepped Carved Limestone Base */}
+      <mesh position={[0, 0.08, 0]} castShadow receiveShadow>
+        <boxGeometry args={[1.14, 0.16, 0.94]} />
+        <meshStandardMaterial color="#b9aa90" roughness={0.76} />
       </mesh>
-      <mesh position={[0, 0.72, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.58, 1.05, 0.58]} />
-        <meshStandardMaterial map={walnutTex} color="#3a2518" roughness={0.52} />
+      <mesh position={[0, 0.2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.96, 0.1, 0.78]} />
+        <meshStandardMaterial color="#d8cbb2" roughness={0.68} />
       </mesh>
-      <mesh position={[0, 0.82, 0.3]}>
-        <planeGeometry args={[0.5, 0.22]} />
-        <meshStandardMaterial map={plaqueTex} roughness={0.38} />
+      {/* Warm Carved Stone & Walnut Shaft */}
+      <mesh position={[0, 0.78, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.72, 1.06, 0.52]} />
+        <meshStandardMaterial map={walnutTex} color="#cbbba0" roughness={0.62} />
+      </mesh>
+      {/* Brass Crown Cap */}
+      <mesh position={[0, 1.34, 0]} castShadow>
+        <boxGeometry args={[0.82, 0.08, 0.6]} />
+        <meshStandardMaterial color="#b58d46" metalness={0.7} roughness={0.3} />
+      </mesh>
+      {/* Framed Illuminated Engraved Scripture Plaque */}
+      <mesh position={[0, 0.84, 0.268]}>
+        <boxGeometry args={[0.64, 0.3, 0.025]} />
+        <meshStandardMaterial color="#b58d46" metalness={0.72} roughness={0.28} />
+      </mesh>
+      <mesh position={[0, 0.84, 0.285]}>
+        <planeGeometry args={[0.58, 0.24]} />
+        <meshStandardMaterial
+          map={plaqueTex}
+          emissive="#ffecc4"
+          emissiveMap={plaqueTex}
+          emissiveIntensity={0.42}
+          roughness={0.35}
+        />
       </mesh>
       <Interactable
-        position={[0, 1.38, 0]}
+        position={[0, 1.44, 0]}
         target={{
           id: discovery.id,
           type: 'world_plaque',
@@ -702,18 +638,28 @@ const DiscoveryMonument: React.FC<{
         onInteract={handleDiscover}
       >
         <group>
-          <mesh ref={beaconRef} position={[0, 1.66, 0]}>
-            <octahedronGeometry args={[0.24, 0]} />
-            <meshStandardMaterial
-              color={completed ? '#a3e0a7' : config.palette.accentColor}
-              emissive={completed ? '#5fa365' : config.palette.accentColor}
-              emissiveIntensity={completed ? 0.95 : 1.25}
-              roughness={0.22}
-              metalness={0.42}
-            />
-          </mesh>
+          {/* Warm Luminous Sanctuary Lantern Orb + Brass Halo Ring */}
+          <group ref={beaconRef} position={[0, 1.66, 0]}>
+            <mesh>
+              <sphereGeometry args={[0.14, 16, 14]} />
+              <meshStandardMaterial
+                color={completed ? '#b8f0bc' : '#fff0c8'}
+                emissive={completed ? '#5fa365' : config.palette.accentColor}
+                emissiveIntensity={1.45}
+                roughness={0.18}
+              />
+            </mesh>
+            <mesh rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.24, 0.018, 8, 28]} />
+              <meshStandardMaterial
+                color="#e0bc70"
+                metalness={0.82}
+                roughness={0.22}
+              />
+            </mesh>
+          </group>
           <mesh position={[0, 1.55, 0]}>
-            <boxGeometry args={[0.84, 0.9, 0.84]} />
+            <boxGeometry args={[0.88, 0.92, 0.88]} />
             <meshBasicMaterial transparent opacity={0} depthWrite={false} />
           </mesh>
         </group>
@@ -807,7 +753,7 @@ const KeyVerseMonument: React.FC<{ config: BookWorldConfig }> = ({ config }) => 
   const bookMeta = BOOK_BY_OSIS[config.osis];
   const openBookReader = useBibleStore((s) => s.openBookReader);
   const walnutTex = useMemo(() => getWalnutWoodTexture(), []);
-  const beaconRef = useRef<THREE.Mesh>(null);
+  const beaconRef = useRef<THREE.Group>(null);
 
   const keyRef = bookMeta?.keyVerseRef ?? '';
   const parsed = useMemo(

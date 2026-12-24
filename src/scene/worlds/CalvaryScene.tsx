@@ -21,6 +21,7 @@ import {
 } from '../proceduralTextures';
 import { ReturnPortalArch } from './ReturnPortalArch';
 import { StoneScriptureMonument } from './StoneScriptureMonument';
+import { RealisticTree } from './RealisticTrees';
 
 const CALVARY_SKY_VERT = /* glsl */ `
   varying vec3 vWorldPos;
@@ -523,17 +524,15 @@ export const CalvaryScene: React.FC = () => {
 
       {/* Ancient Olive Trees Surrounding the Sanctuary */}
       {OLIVE_TREES.map(([tx, tz, sc], i) => (
-        <group key={i} position={[tx, 0, tz]} scale={sc}>
-          <CylinderCollider args={[1.4, 0.34]} position={[0, 1.4, 0]} />
-          <mesh position={[0, 1.4, 0]} castShadow>
-            <cylinderGeometry args={[0.2, 0.36, 2.8, 9]} />
-            <meshStandardMaterial map={barkTex} color="#5e432e" roughness={0.93} />
-          </mesh>
-          <mesh position={[0, 3.4, 0]} scale={[1.6, 0.96, 1.5]} castShadow>
-            <icosahedronGeometry args={[0.92, 1]} />
-            <meshStandardMaterial map={leafTex} color="#4e6b3f" roughness={0.82} />
-          </mesh>
-        </group>
+        <RealisticTree
+          key={i}
+          position={[tx, 0, tz]}
+          scale={sc}
+          style="olive"
+          barkTex={barkTex}
+          leafTex={leafTex}
+          rotationY={i * 1.6}
+        />
       ))}
 
       {/* Soft Floating Warm Motes */}
