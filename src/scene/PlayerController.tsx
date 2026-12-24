@@ -42,6 +42,7 @@ export const PlayerController: React.FC = () => {
   const jumpQueuedRef = useRef(false);
   const lastTouchJumpNonceRef = useRef(touchJumpNonce);
   const lastSavePosRef = useRef(0);
+  const lastRaycastRef = useRef(0);
   const fpsAccumRef = useRef({ frames: 0, elapsed: 0 });
   const raycasterRef = useRef(new THREE.Raycaster());
   const activeActionRef = useRef<(() => void) | null>(null);
@@ -181,11 +182,12 @@ export const PlayerController: React.FC = () => {
     };
   }, [gl]);
 
-  // Clear held keys when modal panel opens
+  // Clear held keys & touch inputs when modal panel opens
   useEffect(() => {
     if (activePanel !== 'none') {
       keysRef.current = {};
       jumpQueuedRef.current = false;
+      useGameStore.getState().setTouchMove(0, 0);
     }
   }, [activePanel]);
 
@@ -384,7 +386,7 @@ export const PlayerController: React.FC = () => {
         !settings.reducedMotion && isSprinting && horizontalSpeed > 5.0
           ? 65
           : 60;
-      if (Math.abs(camera.fov - desiredFov) > 0.05) {
+      if (Math.abs(camera.fov - desiredFov) > 0.1) {
         camera.fov = THREE.MathUtils.lerp(camera.fov, desiredFov, 1 - Math.exp(-8 * dt));
         camera.updateProjectionMatrix();
       }
@@ -402,12 +404,14 @@ export const PlayerController: React.FC = () => {
       );
     }
 
-    // Interaction raycast (strictly distance + occlusion checked)
+    // Interaction raycast (throttled ~22Hz for silky mobile FPS, still feels instant)
     if (!canControl) {
       activeActionRef.current = null;
       game.setInteractTarget(null);
       return;
     }
+    if (now - lastRaycastRef.current < 45) return;
+    lastRaycastRef.current = now;
 
     const interactables = getInteractables();
     if (interactables.length === 0) {

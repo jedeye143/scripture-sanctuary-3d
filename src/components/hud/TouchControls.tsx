@@ -1,9 +1,20 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../../stores/useGameStore';
 import { useBibleStore } from '../../stores/useBibleStore';
 import { useProgressionStore } from '../../stores/useProgressionStore';
 import { audioService } from '../../services/audioService';
 import { interactWithWorldBook } from '../../utils/bookInteraction';
+
+function findTouchById(
+  touches: React.TouchList,
+  id: number | null,
+): React.Touch | null {
+  if (id === null) return null;
+  for (let i = 0; i < touches.length; i++) {
+    if (touches[i].identifier === id) return touches[i];
+  }
+  return null;
+}
 
 export const TouchControls: React.FC = () => {
   const hasEnteredWorld = useGameStore((s) => s.hasEnteredWorld);
@@ -22,9 +33,51 @@ export const TouchControls: React.FC = () => {
   const recordWorldVisit = useProgressionStore((s) => s.recordWorldVisit);
   const unlockedWorlds = useProgressionStore((s) => s.unlockedWorlds);
 
-  const [knobOffset, setKnobOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [knobOffset, setKnobOffset] = useState<{ x: number; y: number }>({
+    x: 0,
+    y: 0,
+  });
+  const joyTouchIdRef = useRef<number | null>(null);
   const joyOriginRef = useRef<{ x: number; y: number } | null>(null);
+  const lookTouchIdRef = useRef<number | null>(null);
   const lookLastRef = useRef<{ x: number; y: number } | null>(null);
+
+  const resetJoy = () => {
+    joyTouchIdRef.current = null;
+    joyOriginRef.current = null;
+    setKnobOffset({ x: 0, y: 0 });
+    useGameStore.getState().setTouchMove(0, 0);
+  };
+
+  const resetLook = () => {
+    lookTouchIdRef.current = null;
+    lookLastRef.current = null;
+  };
+
+  // Prevent stuck auto-walk when switching panels, unmounting, or backgrounding app
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.hidden) {
+        resetJoy();
+        resetLook();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      resetJoy();
+      resetLook();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!hasEnteredWorld || activePanel !== 'none') {
+      resetJoy();
+      resetLook();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasEnteredWorld, activePanel]);
 
   if (!hasEnteredWorld || activePanel !== 'none') return null;
 
@@ -38,6 +91,7 @@ export const TouchControls: React.FC = () => {
 
   const handleInteractTap = () => {
     if (!interactTarget) return;
+    resetJoy();
     audioService.unlockAndStartAmbient();
     audioService.playInteract();
     if (interactTarget.type === 'book' && interactTarget.osis) {
@@ -81,7 +135,10 @@ export const TouchControls: React.FC = () => {
       setActivePanel('quiz');
     } else if (interactTarget.type === 'worlds_catalog') {
       setActivePanel('worlds');
-    } else if (interactTarget.type === 'hidden_scroll' && interactTarget.discoveryId) {
+    } else if (
+      interactTarget.type === 'hidden_scroll' &&
+      interactTarget.discoveryId
+    ) {
       recordHiddenDiscovery(interactTarget.discoveryId);
       openPlaque({
         title: interactTarget.title,
@@ -109,54 +166,71 @@ export const TouchControls: React.FC = () => {
     if (!joyOriginRef.current) return;
     const dx = clientX - joyOriginRef.current.x;
     const dy = clientY - joyOriginRef.current.y;
-    const maxR = 34;
-    const dist = Math.min(maxR, Math.hypot(dx, dy));
+    const maxR = 36;
+    const rawDist = Math.hypot(dx, dy);
+    const clampedDist = Math.min(maxR, rawDist);
     const angle = Math.atan2(dy, dx);
-    const nx = Math.cos(angle) * dist;
-    const ny = Math.sin(angle) * dist;
+    const nx = Math.cos(angle) * clampedDist;
+    const ny = Math.sin(angle) * clampedDist;
     setKnobOffset({ x: nx, y: ny });
-    setTouchMove(nx / maxR, -ny / maxR);
-  };
 
-  const resetJoy = () => {
-    joyOriginRef.current = null;
-    setKnobOffset({ x: 0, y: 0 });
-    setTouchMove(0, 0);
+    // Smooth radial deadzone + responsive gentle curve for natural walk/run control
+    const norm = clampedDist / maxR;
+    const deadzone = 0.08;
+    if (norm < deadzone) {
+      setTouchMove(0, 0);
+      return;
+    }
+    const scaled = (norm - deadzone) / (1 - deadzone);
+    const eased = Math.pow(scaled, 1.15);
+    setTouchMove(Math.cos(angle) * eased, -Math.sin(angle) * eased);
   };
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-10 flex items-end justify-between p-3 sm:p-4 safe-pad">
-      {/* Right-half invisible full-height drag-to-look area for effortless mobile camera control */}
+    <div className="pointer-events-none fixed inset-0 z-10 flex items-end justify-between p-3 sm:p-4 safe-pad select-none">
+      {/* Right-half invisible drag-to-look area with isolated touch.identifier tracking */}
       <div
-        className="pointer-events-auto fixed right-0 top-24 bottom-0 w-1/2 touch-none"
+        className="pointer-events-auto fixed right-0 top-20 bottom-0 w-[55%] touch-none"
         onTouchStart={(e) => {
+          if (lookTouchIdRef.current !== null) return;
           audioService.unlockAndStartAmbient();
           const t = e.changedTouches[0];
+          if (!t) return;
+          lookTouchIdRef.current = t.identifier;
           lookLastRef.current = { x: t.clientX, y: t.clientY };
         }}
         onTouchMove={(e) => {
-          if (!lookLastRef.current) return;
-          const t = e.changedTouches[0];
-          addTouchLookDelta(
-            t.clientX - lookLastRef.current.x,
-            t.clientY - lookLastRef.current.y,
-          );
+          const t = findTouchById(e.touches, lookTouchIdRef.current);
+          if (!t || !lookLastRef.current) return;
+          const dx = t.clientX - lookLastRef.current.x;
+          const dy = t.clientY - lookLastRef.current.y;
+          // Guard against abnormal OS touch jumps
+          if (Math.abs(dx) < 120 && Math.abs(dy) < 120) {
+            addTouchLookDelta(dx, dy);
+          }
           lookLastRef.current = { x: t.clientX, y: t.clientY };
         }}
-        onTouchEnd={() => {
-          lookLastRef.current = null;
+        onTouchEnd={(e) => {
+          if (findTouchById(e.changedTouches, lookTouchIdRef.current)) {
+            resetLook();
+          }
         }}
-        onTouchCancel={() => {
-          lookLastRef.current = null;
+        onTouchCancel={(e) => {
+          if (findTouchById(e.changedTouches, lookTouchIdRef.current)) {
+            resetLook();
+          }
         }}
       />
 
-      {/* Left Virtual Movement Joystick */}
+      {/* Left Virtual Movement Joystick with isolated touch.identifier tracking */}
       <div
-        className="pointer-events-auto relative z-20 h-24 w-24 sm:h-28 sm:w-28 rounded-full border border-[#c9a252]/45 bg-[#16100c]/60 backdrop-blur-[1px] touch-none"
+        className="pointer-events-auto relative z-20 h-24 w-24 sm:h-28 sm:w-28 rounded-full border border-[#c9a252]/45 bg-[#16100c]/55 touch-none select-none"
         onTouchStart={(e) => {
+          if (joyTouchIdRef.current !== null) return;
           audioService.unlockAndStartAmbient();
           const t = e.changedTouches[0];
+          if (!t) return;
+          joyTouchIdRef.current = t.identifier;
           const rect = e.currentTarget.getBoundingClientRect();
           joyOriginRef.current = {
             x: rect.left + rect.width / 2,
@@ -165,46 +239,78 @@ export const TouchControls: React.FC = () => {
           handleJoyUpdate(t.clientX, t.clientY);
         }}
         onTouchMove={(e) => {
-          const t = e.changedTouches[0];
+          const t = findTouchById(e.touches, joyTouchIdRef.current);
+          if (!t) return;
           handleJoyUpdate(t.clientX, t.clientY);
         }}
-        onTouchEnd={resetJoy}
-        onTouchCancel={resetJoy}
+        onTouchEnd={(e) => {
+          if (findTouchById(e.changedTouches, joyTouchIdRef.current)) {
+            resetJoy();
+          }
+        }}
+        onTouchCancel={(e) => {
+          if (findTouchById(e.changedTouches, joyTouchIdRef.current)) {
+            resetJoy();
+          }
+        }}
       >
         <div
-          className="absolute left-1/2 top-1/2 h-10 w-10 sm:h-11 sm:w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#e1c685]/70 bg-[#c9a252]/35 shadow"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-10 w-10 sm:h-11 sm:w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#e1c685]/75 bg-[#c9a252]/40 shadow will-change-transform"
           style={{
             transform: `translate(calc(-50% + ${knobOffset.x}px), calc(-50% + ${knobOffset.y}px))`,
           }}
         />
       </div>
 
-      {/* Right Thumb-Friendly Action Buttons */}
-      <div className="pointer-events-auto relative z-20 flex flex-col gap-2">
+      {/* Right Thumb-Friendly Instant Action Buttons */}
+      <div className="pointer-events-auto relative z-20 flex flex-col gap-2 select-none">
         {interactTarget && (
           <button
             type="button"
-            onClick={handleInteractTap}
-            className="min-h-[44px] min-w-[82px] border border-[#e1c685] bg-[#c9a252]/32 px-4 py-2 text-xs font-semibold text-[#fbf6ec] shadow-lg active:scale-95"
+            onTouchStart={(e) => {
+              e.stopPropagation();
+              handleInteractTap();
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!('ontouchstart' in window)) handleInteractTap();
+            }}
+            className="min-h-[46px] min-w-[84px] border border-[#e1c685] bg-[#c9a252]/38 px-4 py-2 text-xs font-semibold text-[#fbf6ec] shadow-lg active:scale-95 touch-manipulation"
           >
             Interact
           </button>
         )}
         <button
           type="button"
-          onClick={() => setTouchSprint(!touchSprint)}
-          className={`min-h-[42px] min-w-[74px] border px-3.5 py-2 text-xs font-medium active:scale-95 ${
+          onTouchStart={(e) => {
+            e.stopPropagation();
+            audioService.unlockAndStartAmbient();
+            setTouchSprint(!touchSprint);
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!('ontouchstart' in window)) setTouchSprint(!touchSprint);
+          }}
+          className={`min-h-[44px] min-w-[78px] border px-3.5 py-2 text-xs font-medium active:scale-95 touch-manipulation ${
             touchSprint
-              ? 'border-[#e1c685] bg-[#c9a252]/30 text-[#fbf6ec]'
+              ? 'border-[#e1c685] bg-[#c9a252]/34 text-[#fbf6ec]'
               : 'border-[#c9a252]/40 bg-[#16100c]/75 text-[#d8cab0]'
           }`}
         >
-          {touchSprint ? 'Sprinting' : 'Sprint'}
+          {touchSprint ? 'Running' : 'Run'}
         </button>
         <button
           type="button"
-          onClick={triggerTouchJump}
-          className="min-h-[44px] min-w-[74px] border border-[#c9a252]/40 bg-[#16100c]/75 px-3.5 py-2 text-xs font-medium text-[#f3ebd9] active:scale-95"
+          onTouchStart={(e) => {
+            e.stopPropagation();
+            audioService.unlockAndStartAmbient();
+            triggerTouchJump();
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!('ontouchstart' in window)) triggerTouchJump();
+          }}
+          className="min-h-[46px] min-w-[78px] border border-[#c9a252]/40 bg-[#16100c]/75 px-3.5 py-2 text-xs font-medium text-[#f3ebd9] active:scale-95 touch-manipulation"
         >
           Jump
         </button>

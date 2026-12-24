@@ -46,9 +46,9 @@ export const WorldCanvas: React.FC = () => {
 
   const webglSupported = useMemo(() => detectWebGL(), []);
 
-  // Tight pixel budgets — phones render far fewer pixels per frame.
+  // Tight pixel budgets — phones render far fewer pixels per frame for silky 60fps.
   const dpr: [number, number] =
-    quality === 'high' ? [1, 1.75] : quality === 'medium' ? [1, 1.2] : [0.7, 0.9];
+    quality === 'high' ? [1, 1.75] : quality === 'medium' ? [0.9, 1.2] : [0.75, 0.95];
 
   if (!webglSupported || webglError) {
     return (
