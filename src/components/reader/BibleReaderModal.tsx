@@ -97,19 +97,8 @@ function estimateInitialSpreadMetrics(): {
 }
 
 function useIsTwoPageSpread(): boolean {
-  const [twoPage, setTwoPage] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)');
-    const onChange = () => setTwoPage(mq.matches);
-    onChange();
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  return twoPage;
+  // Always render the full open two-page book spread across phones, tablets, and desktops.
+  return true;
 }
 
 function paginateVerses(
@@ -122,14 +111,16 @@ function paginateVerses(
   if (verses.length === 0) return [[]];
 
   const pageW = isTwoPage ? spreadW / 2 : spreadW;
-  // Account for inner horizontal padding (px-5 sm:px-9 + pr-2 + verse px-2.5)
-  const horizPad = pageW < 420 ? 64 : 104;
-  const textW = Math.max(190, pageW - horizPad);
-  const charsPerLine = Math.max(24, Math.floor(textW / (fontSize * 0.455)));
-  const linePx = fontSize * 1.72;
-  // Account for py-5 (40) + running header (~34) + footer (~44) + safety margin
-  const bodyHeight = Math.max(200, spreadH - 134);
-  const firstPageHeight = Math.max(140, bodyHeight - 118);
+  const isCompactPage = pageW < 300;
+  // Scale effective font size down slightly on narrow portrait phone pages so lines stay comfortable
+  const effFont = isCompactPage ? Math.max(10.5, fontSize * 0.68) : fontSize;
+  const horizPad = isCompactPage ? 22 : pageW < 420 ? 64 : 104;
+  const textW = Math.max(110, pageW - horizPad);
+  const charsPerLine = Math.max(16, Math.floor(textW / (effFont * 0.47)));
+  const linePx = effFont * (isCompactPage ? 1.52 : 1.72);
+  // Account for padding + running header + footer + safety margin
+  const bodyHeight = Math.max(180, spreadH - (isCompactPage ? 96 : 134));
+  const firstPageHeight = Math.max(120, bodyHeight - (isCompactPage ? 74 : 118));
 
   const pages: BibleVerse[][] = [];
   let current: BibleVerse[] = [];
@@ -233,21 +224,21 @@ const PageSheetFace: React.FC<PageSheetFaceProps> = React.memo(
 
     return (
       <div
-        className={`relative flex h-full min-h-0 flex-col justify-between px-5 sm:px-9 py-5 ${
+        className={`relative flex h-full min-h-0 flex-col justify-between px-2.5 sm:px-9 py-2.5 sm:py-5 ${
           isTwoPage && side === 'left' ? 'border-r border-black/15' : ''
         }`}
       >
         {/* Subtle inner manuscript border rule */}
-        <div className="pointer-events-none absolute inset-3 border border-[#c9a252]/18" />
+        <div className="pointer-events-none absolute inset-1.5 sm:inset-3 border border-[#c9a252]/18" />
 
         {/* Running Header */}
-        <div className="relative z-10 mb-3 flex items-center justify-between border-b border-[#c9a252]/25 pb-2 text-[10px] uppercase tracking-[0.2em] opacity-70">
+        <div className="relative z-10 mb-1.5 sm:mb-3 flex items-center justify-between gap-1 border-b border-[#c9a252]/25 pb-1.5 sm:pb-2 text-[8px] sm:text-[10px] uppercase tracking-[0.1em] sm:tracking-[0.2em] opacity-70 truncate">
           {side === 'left' ? (
             <>
-              <span>
-                {snapshot.bookName} · Chapter {snapshot.chapterNum}
+              <span className="truncate">
+                {snapshot.bookName} · Ch. {snapshot.chapterNum}
               </span>
-              <span>
+              <span className="hidden sm:inline">
                 {snapshot.testament === 'OT'
                   ? 'Old Testament'
                   : 'New Testament'}
@@ -255,9 +246,9 @@ const PageSheetFace: React.FC<PageSheetFaceProps> = React.memo(
             </>
           ) : (
             <>
-              <span>{translationLabel}</span>
-              <span>
-                Spread {snapshot.spreadNumber} of {snapshot.totalSpreads}
+              <span className="truncate">{translationLabel}</span>
+              <span className="shrink-0">
+                {snapshot.spreadNumber}/{snapshot.totalSpreads}
               </span>
             </>
           )}
@@ -265,22 +256,24 @@ const PageSheetFace: React.FC<PageSheetFaceProps> = React.memo(
 
         {/* Page Body */}
         <div
-          className="relative z-10 flex-1 min-h-0 overflow-y-auto pr-2 [scrollbar-width:thin]"
+          className="relative z-10 flex-1 min-h-0 overflow-y-auto pr-0.5 sm:pr-2 [scrollbar-width:thin]"
         >
           {snapshot.isFirstPageOfChapter && (
-            <header className="mb-4 border-b border-[#c9a252]/25 pb-3">
-              <div className="text-[10px] uppercase tracking-[0.2em] text-[#b88d3a]">
+            <header className="mb-2 sm:mb-4 border-b border-[#c9a252]/25 pb-1.5 sm:pb-3">
+              <div className="text-[8px] sm:text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#b88d3a]">
                 {snapshot.category}
               </div>
-              <h2 className="mt-0.5 font-serif-scripture text-3xl font-semibold">
+              <h2 className="mt-0.5 font-serif-scripture text-base sm:text-3xl font-semibold leading-tight">
                 {snapshot.bookName} {snapshot.chapterNum}
               </h2>
-              <p className="mt-1 text-xs opacity-70">{snapshot.description}</p>
+              <p className="mt-0.5 hidden sm:block text-xs opacity-70">
+                {snapshot.description}
+              </p>
             </header>
           )}
 
           {snapshot.verses.length > 0 ? (
-            <div className="space-y-2.5 font-serif-scripture leading-[1.72]">
+            <div className="space-y-1.5 sm:space-y-2.5 font-serif-scripture leading-[1.48] sm:leading-[1.72]">
               {snapshot.verses.map((v) => {
                 const key = `${snapshot.osis}:${snapshot.chapterNum}:${v.number}`;
                 const hl = highlights[key];
@@ -304,8 +297,10 @@ const PageSheetFace: React.FC<PageSheetFaceProps> = React.memo(
                         ? () => onSelectVerse(v.number)
                         : undefined
                     }
-                    style={{ fontSize: `${fontSize}px` }}
-                    className={`rounded-xs px-2.5 py-1 transition ${
+                    style={{
+                      fontSize: `clamp(10.5px, 2.7vw, ${fontSize}px)`,
+                    }}
+                    className={`rounded-xs px-1 sm:px-2.5 py-0.5 sm:py-1 transition ${
                       interactive ? 'cursor-pointer' : ''
                     } ${
                       hl
@@ -331,7 +326,7 @@ const PageSheetFace: React.FC<PageSheetFaceProps> = React.memo(
                     {dropCapFirst ? (
                       <>
                         <span
-                          className={`float-left mr-2.5 mt-1 flex h-11 w-11 items-center justify-center border font-serif-scripture text-2xl font-semibold shadow-sm ${
+                          className={`float-left mr-1.5 sm:mr-2.5 mt-0.5 sm:mt-1 flex h-7 w-7 sm:h-11 sm:w-11 items-center justify-center border font-serif-scripture text-base sm:text-2xl font-semibold shadow-sm ${
                             isLight
                               ? 'border-[#b48938] bg-[#782620] text-[#faeccb]'
                               : 'border-[#d4af5c]/80 bg-[#5c1d18] text-[#f9e7be]'
@@ -366,28 +361,28 @@ const PageSheetFace: React.FC<PageSheetFaceProps> = React.memo(
         </div>
 
         {/* Footer */}
-        <div className="relative z-10 mt-3 flex items-center justify-between border-t border-[#c9a252]/20 pt-2.5 text-xs">
+        <div className="relative z-10 mt-1.5 sm:mt-3 flex items-center justify-between gap-1 border-t border-[#c9a252]/20 pt-1.5 sm:pt-2.5 text-[10px] sm:text-xs">
           {showFooterPrev ? (
             <button
               type="button"
               onClick={interactive ? onPrevClick : undefined}
               disabled={!interactive || disablePrev}
-              className="flex items-center gap-1 border border-[#c9a252]/30 px-2.5 py-1 disabled:opacity-30 hover:bg-[#c9a252]/15"
+              className="flex items-center gap-0.5 sm:gap-1 border border-[#c9a252]/30 px-1.5 sm:px-2.5 py-1 disabled:opacity-30 hover:bg-[#c9a252]/15"
             >
               <ChevronLeft className="h-3.5 w-3.5 text-[#c9a252]" />
-              {prevLabel}
+              <span className="hidden sm:inline">{prevLabel}</span>
             </button>
           ) : (
-            <span className="font-serif-scripture text-xs opacity-70">
-              Page {Math.min(snapshot.totalPages, snapshot.pageNumber)} of{' '}
-              {snapshot.totalPages}
+            <span className="font-serif-scripture text-[10px] sm:text-xs opacity-70">
+              <span className="hidden sm:inline">Page </span>
+              {Math.min(snapshot.totalPages, snapshot.pageNumber)}/{snapshot.totalPages}
             </span>
           )}
 
           {showFooterPrev && (
-            <span className="font-serif-scripture text-xs opacity-70">
-              Page {Math.min(snapshot.totalPages, snapshot.pageNumber)} of{' '}
-              {snapshot.totalPages}
+            <span className="font-serif-scripture text-[10px] sm:text-xs opacity-70">
+              <span className="hidden sm:inline">Page </span>
+              {Math.min(snapshot.totalPages, snapshot.pageNumber)}/{snapshot.totalPages}
             </span>
           )}
 
@@ -396,9 +391,9 @@ const PageSheetFace: React.FC<PageSheetFaceProps> = React.memo(
               type="button"
               onClick={interactive ? onNextClick : undefined}
               disabled={!interactive || disableNext}
-              className="flex items-center gap-1 border border-[#c9a252]/30 px-2.5 py-1 disabled:opacity-30 hover:bg-[#c9a252]/15"
+              className="flex items-center gap-0.5 sm:gap-1 border border-[#c9a252]/30 px-1.5 sm:px-2.5 py-1 disabled:opacity-30 hover:bg-[#c9a252]/15"
             >
-              {nextLabel}
+              <span className="hidden sm:inline">{nextLabel}</span>
               <ChevronRight className="h-3.5 w-3.5 text-[#c9a252]" />
             </button>
           )}
