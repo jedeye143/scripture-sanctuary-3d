@@ -97,8 +97,21 @@ function estimateInitialSpreadMetrics(): {
 }
 
 function useIsTwoPageSpread(): boolean {
-  // Always render the full open two-page book spread across phones, tablets, and desktops.
-  return true;
+  // Portrait phones use a wide single page for comfortable reading;
+  // landscape phones, tablets, and desktops show the full two-page open spread.
+  const [twoPage, setTwoPage] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 640 : true,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 640px)');
+    const onChange = () => setTwoPage(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return twoPage;
 }
 
 function paginateVerses(
@@ -298,7 +311,9 @@ const PageSheetFace: React.FC<PageSheetFaceProps> = React.memo(
                         : undefined
                     }
                     style={{
-                      fontSize: `clamp(10.5px, 2.7vw, ${fontSize}px)`,
+                      fontSize: isTwoPage
+                        ? `${fontSize}px`
+                        : `clamp(14px, 4vw, ${fontSize}px)`,
                     }}
                     className={`rounded-xs px-1 sm:px-2.5 py-0.5 sm:py-1 transition ${
                       interactive ? 'cursor-pointer' : ''
@@ -320,13 +335,10 @@ const PageSheetFace: React.FC<PageSheetFaceProps> = React.memo(
                           : ''
                     }`}
                   >
-                    <sup className="mr-1.5 font-sans-ui text-[0.62em] font-semibold text-[#b88d3a]">
-                      {v.number}
-                    </sup>
                     {dropCapFirst ? (
                       <>
                         <span
-                          className={`float-left mr-1.5 sm:mr-2.5 mt-0.5 sm:mt-1 flex h-7 w-7 sm:h-11 sm:w-11 items-center justify-center border font-serif-scripture text-base sm:text-2xl font-semibold shadow-sm ${
+                          className={`float-left mr-2 sm:mr-2.5 mt-0.5 sm:mt-1 flex h-8 w-8 sm:h-11 sm:w-11 items-center justify-center border font-serif-scripture text-lg sm:text-2xl font-semibold shadow-sm ${
                             isLight
                               ? 'border-[#b48938] bg-[#782620] text-[#faeccb]'
                               : 'border-[#d4af5c]/80 bg-[#5c1d18] text-[#f9e7be]'
@@ -334,10 +346,18 @@ const PageSheetFace: React.FC<PageSheetFaceProps> = React.memo(
                         >
                           {v.text[0]}
                         </span>
+                        <sup className="mr-1 font-sans-ui text-[0.62em] font-semibold text-[#b88d3a]">
+                          {v.number}
+                        </sup>
                         <span>{v.text.slice(1)}</span>
                       </>
                     ) : (
-                      <span>{v.text}</span>
+                      <>
+                        <sup className="mr-1.5 font-sans-ui text-[0.62em] font-semibold text-[#b88d3a]">
+                          {v.number}
+                        </sup>
+                        <span>{v.text}</span>
+                      </>
                     )}
                     {isBookmarkedRow && (
                       <Bookmark className="ml-1.5 inline h-3.5 w-3.5 text-[#c9a252]" />
