@@ -125,23 +125,25 @@ function paginateVerses(
 
   const pageW = isTwoPage ? spreadW / 2 : spreadW;
   const isMobileSingle = !isTwoPage;
-  const isShortLaptop = isTwoPage && spreadH < 480;
-  // Match actual rendered mobile CSS: clamp(14px, 4vw, fontSize) with tight padding & leading-1.48
+  const isShortLaptop = isTwoPage && spreadH < 520;
+  // Match actual rendered mobile CSS: clamp(14px, 4vw, fontSize)
   const effFont = isMobileSingle
     ? Math.min(fontSize, Math.max(14, (spreadW * 4) / 100))
     : fontSize;
-  const horizPad = isMobileSingle ? 36 : pageW < 420 ? 48 : 84;
+  const horizPad = isMobileSingle ? 32 : pageW < 420 ? 44 : 74;
   const textW = Math.max(140, pageW - horizPad);
-  const charsPerLine = Math.max(20, Math.floor(textW / (effFont * 0.43)));
-  const linePx = effFont * (isMobileSingle || isShortLaptop ? 1.48 : 1.66);
+  // Cormorant Garamond is a condensed serif (~0.385em average glyph width)
+  const charsPerLine = Math.max(22, Math.floor(textW / (effFont * 0.385)));
+  const linePx = effFont * (isMobileSingle || isShortLaptop ? 1.46 : 1.6);
   // Match actual rendered header + footer + vertical padding
-  const chromeH = isMobileSingle ? 86 : isShortLaptop ? 94 : 114;
-  const bodyHeight = Math.max(200, spreadH - chromeH);
+  const chromeH = isMobileSingle ? 78 : isShortLaptop ? 82 : 102;
+  const bodyHeight = Math.max(220, spreadH - chromeH);
   const firstPageHeight = Math.max(
-    140,
-    bodyHeight - (isMobileSingle ? 68 : isShortLaptop ? 76 : 100),
+    160,
+    bodyHeight - (isMobileSingle ? 60 : isShortLaptop ? 66 : 86),
   );
-  const verseGap = isMobileSingle || isShortLaptop ? 8 : 12;
+  // Actual vertical gap + py-1 between verses
+  const verseGap = isMobileSingle || isShortLaptop ? 10 : 14;
 
   const pages: BibleVerse[][] = [];
   let current: BibleVerse[] = [];
@@ -345,17 +347,17 @@ const PageSheetFace: React.FC<PageSheetFaceProps> = React.memo(
                     {dropCapFirst ? (
                       <>
                         <span
-                          className={`float-left mr-2 sm:mr-2.5 mt-0.5 sm:mt-1 flex h-8 w-8 sm:h-11 sm:w-11 items-center justify-center border font-serif-scripture text-lg sm:text-2xl font-semibold shadow-sm ${
+                          className={`relative float-left mr-1.5 sm:mr-2 mt-0.5 sm:mt-1 flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center border font-serif-scripture text-xl sm:text-2xl font-semibold shadow-sm ${
                             isLight
                               ? 'border-[#b48938] bg-[#782620] text-[#faeccb]'
                               : 'border-[#d4af5c]/80 bg-[#5c1d18] text-[#f9e7be]'
                           }`}
                         >
+                          <span className="absolute -left-1.5 -top-1.5 flex h-3.5 w-3.5 items-center justify-center bg-[#c9a252] font-sans-ui text-[9px] font-bold leading-none text-[#16100c]">
+                            1
+                          </span>
                           {v.text[0]}
                         </span>
-                        <sup className="mr-1 font-sans-ui text-[0.62em] font-semibold text-[#b88d3a]">
-                          {v.number}
-                        </sup>
                         <span>{v.text.slice(1)}</span>
                       </>
                     ) : (
