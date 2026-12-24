@@ -1029,38 +1029,47 @@ export const LibraryScene: React.FC = () => {
         {/* Stained Glass Lancet Windows along East & West Clerestory */}
         {[-14, -4, 6, 16].map((z) => (
           <React.Fragment key={`win-${z}`}>
-            <group position={[-25.62, 8.8, z]} rotation={[0, Math.PI / 2, 0]}>
-              <mesh>
-                <planeGeometry args={[3.3, 7.0]} />
-                <meshStandardMaterial
-                  map={stainedGlassTexture}
-                  emissive="#d4a252"
-                  emissiveMap={stainedGlassTexture}
-                  emissiveIntensity={1.05}
-                  roughness={0.28}
-                />
-              </mesh>
-              <mesh position={[0, 0, -0.04]}>
-                <boxGeometry args={[3.6, 7.3, 0.14]} />
-                <meshStandardMaterial color="#3c2a1d" roughness={0.6} />
-              </mesh>
-            </group>
-            <group position={[25.62, 8.8, z]} rotation={[0, -Math.PI / 2, 0]}>
-              <mesh>
-                <planeGeometry args={[3.3, 7.0]} />
-                <meshStandardMaterial
-                  map={stainedGlassTexture}
-                  emissive="#d4a252"
-                  emissiveMap={stainedGlassTexture}
-                  emissiveIntensity={1.05}
-                  roughness={0.28}
-                />
-              </mesh>
-              <mesh position={[0, 0, -0.04]}>
-                <boxGeometry args={[3.6, 7.3, 0.14]} />
-                <meshStandardMaterial color="#3c2a1d" roughness={0.6} />
-              </mesh>
-            </group>
+            {[
+              { x: -25.62, ry: Math.PI / 2 },
+              { x: 25.62, ry: -Math.PI / 2 },
+            ].map(({ x, ry }) => (
+              <group key={x} position={[x, 8.8, z]} rotation={[0, ry, 0]}>
+                {/* Recessed Walnut Frame */}
+                <mesh position={[0, 0, -0.04]}>
+                  <boxGeometry args={[3.72, 7.45, 0.14]} />
+                  <meshStandardMaterial color="#3c2a1d" roughness={0.6} />
+                </mesh>
+                {/* Luminous Stained-Glass Lancet (placed cleanly in front of frame face!) */}
+                <mesh position={[0, 0, 0.042]}>
+                  <planeGeometry args={[3.28, 6.96]} />
+                  <meshStandardMaterial
+                    map={stainedGlassTexture}
+                    emissive="#f0bd66"
+                    emissiveMap={stainedGlassTexture}
+                    emissiveIntensity={1.15}
+                    roughness={0.24}
+                  />
+                </mesh>
+                {/* Center Stone & Brass Vertical Mullion + Transom */}
+                <mesh position={[0, 0, 0.068]}>
+                  <boxGeometry args={[0.09, 7.0, 0.06]} />
+                  <meshStandardMaterial color="#2c1d13" roughness={0.55} />
+                </mesh>
+                <mesh position={[0, 0.6, 0.068]}>
+                  <boxGeometry args={[3.32, 0.09, 0.06]} />
+                  <meshStandardMaterial color="#2c1d13" roughness={0.55} />
+                </mesh>
+                {/* Carved Limestone & Brass Window Sill */}
+                <mesh position={[0, -3.72, 0.12]}>
+                  <boxGeometry args={[3.96, 0.22, 0.34]} />
+                  <meshStandardMaterial color="#cbb99e" roughness={0.52} />
+                </mesh>
+                <mesh position={[0, 3.72, 0.09]}>
+                  <boxGeometry args={[3.9, 0.16, 0.26]} />
+                  <meshStandardMaterial color="#b38a42" metalness={0.66} roughness={0.3} />
+                </mesh>
+              </group>
+            ))}
           </React.Fragment>
         ))}
 
