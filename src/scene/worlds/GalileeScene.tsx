@@ -17,9 +17,11 @@ import {
   getMarbleCompassTexture,
   getPaperEdgesTexture,
   getSignageTexture,
+  getSoftParticleTexture,
   getWalnutWoodTexture,
 } from '../proceduralTextures';
 import { ReturnPortalArch } from './ReturnPortalArch';
+import { StoneScriptureMonument } from './StoneScriptureMonument';
 
 const GALILEE_SKY_VERT = /* glsl */ `
   varying vec3 vWorldPos;
@@ -108,22 +110,6 @@ export const GalileeScene: React.FC = () => {
   }, []);
   const archSignTex = useMemo(
     () => getSignageTexture('SHORES OF GALILEE', 'GOSPELS OF THE KINGDOM'),
-    [],
-  );
-  const callSignTex = useMemo(
-    () => getSignageTexture('MATTHEW 4:18–19', 'Fishers of Men'),
-    [],
-  );
-  const markSignTex = useMemo(
-    () => getSignageTexture('MARK 4:39', 'Peace, Be Still'),
-    [],
-  );
-  const miracleSignTex = useMemo(
-    () => getSignageTexture('LUKE 5:4–7', 'The Miraculous Catch'),
-    [],
-  );
-  const sermonSignTex = useMemo(
-    () => getSignageTexture('MATTHEW 5:1–12', 'Sermon on the Mount'),
     [],
   );
 
@@ -379,126 +365,64 @@ export const GalileeScene: React.FC = () => {
       </group>
 
       {/* Interactive Gospel Marker at the End of the Pier */}
-      <group position={[0, 0.3, -9.8]}>
-        <CuboidCollider args={[0.45, 0.6, 0.35]} position={[0, 0.6, 0]} />
-        <mesh position={[0, 0.56, 0]} castShadow>
-          <boxGeometry args={[0.88, 1.12, 0.42]} />
-          <meshStandardMaterial color="#d2c3a7" roughness={0.62} />
-        </mesh>
-        <Interactable
-          position={[0, 0.82, 0.22]}
-          target={{
-            id: 'galilee-gospel-marker',
-            type: 'world_plaque',
-            title: 'Peace, Be Still — Sea of Galilee',
-            prompt: 'Press E to Read Mark 4',
-            subtitle: 'Mark 4:35–41 · Teaching from the Boat',
-            priority: 4,
-          }}
-          onInteract={() => openBookReader('Mark', 4, 35)}
-        >
-          <mesh>
-            <planeGeometry args={[0.74, 0.38]} />
-            <meshStandardMaterial map={markSignTex} roughness={0.38} />
-          </mesh>
-        </Interactable>
-      </group>
+      <StoneScriptureMonument
+        id="galilee-gospel-marker"
+        position={[0, 0.3, -9.8]}
+        title="Peace, Be Still — Sea of Galilee"
+        prompt="Press E to Read Mark 4"
+        subtitle="Mark 4:35–41 · Teaching from the Boat"
+        signLine1="MARK 4:39"
+        signLine2="Peace, Be Still"
+        onInteract={() => openBookReader('Mark', 4, 35)}
+      />
 
-      {/* Grounded Carved Stone Context Monument (replaces floating brown box!) */}
-      <group position={[-7.8, 0, 5.2]} rotation={[0, 0.45, 0]}>
-        <CuboidCollider args={[0.5, 0.75, 0.4]} position={[0, 0.75, 0]} />
-        <mesh position={[0, 0.1, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.08, 0.2, 0.76]} />
-          <meshStandardMaterial color="#cbbba0" roughness={0.64} />
-        </mesh>
-        <mesh position={[0, 0.8, 0]} castShadow>
-          <boxGeometry args={[0.86, 1.24, 0.46]} />
-          <meshStandardMaterial color="#dfd2b8" roughness={0.56} />
-        </mesh>
-        <Interactable
-          position={[0, 1.0, 0.245]}
-          target={{
-            id: 'galilee-call-plaque',
-            type: 'world_plaque',
-            title: 'Follow Me — Calling by the Sea',
-            prompt: 'Press E to Read Scripture Context',
-            subtitle: 'Matthew 4:18–19',
-            priority: 3,
-          }}
-          onInteract={() =>
-            openPlaque({
-              title: 'By the Sea of Galilee',
-              reference: 'Matthew 4:18–19',
-              body: 'And Jesus, walking by the sea of Galilee, saw two brethren, Simon called Peter, and Andrew his brother, casting a net into the sea: for they were fishers. And he saith unto them, Follow me, and I will make you fishers of men.',
-            })
-          }
-        >
-          <mesh>
-            <planeGeometry args={[0.72, 0.36]} />
-            <meshStandardMaterial map={callSignTex} roughness={0.38} />
-          </mesh>
-        </Interactable>
-      </group>
+      {/* Grounded Carved Stone Context Monument */}
+      <StoneScriptureMonument
+        id="galilee-call-plaque"
+        position={[-7.8, 0, 5.2]}
+        rotationY={0.45}
+        title="Follow Me — Calling by the Sea"
+        prompt="Press E to Read Scripture Context"
+        subtitle="Matthew 4:18–19"
+        signLine1="MATTHEW 4:19"
+        signLine2="Follow Me"
+        priority={3}
+        onInteract={() =>
+          openPlaque({
+            title: 'By the Sea of Galilee',
+            reference: 'Matthew 4:18–19',
+            body: 'And Jesus, walking by the sea of Galilee, saw two brethren, Simon called Peter, and Andrew his brother, casting a net into the sea: for they were fishers. And he saith unto them, Follow me, and I will make you fishers of men.',
+          })
+        }
+      />
 
       {/* Stone Context Monument — The Miraculous Catch (Luke 5:1–11) */}
-      <group position={[6.9, 0, 0.9]} rotation={[0, -0.55, 0]}>
-        <CuboidCollider args={[0.5, 0.75, 0.4]} position={[0, 0.75, 0]} />
-        <mesh position={[0, 0.1, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.08, 0.2, 0.76]} />
-          <meshStandardMaterial color="#cbbba0" roughness={0.64} />
-        </mesh>
-        <mesh position={[0, 0.8, 0]} castShadow>
-          <boxGeometry args={[0.86, 1.24, 0.46]} />
-          <meshStandardMaterial color="#dfd2b8" roughness={0.56} />
-        </mesh>
-        <Interactable
-          position={[0, 1.0, 0.245]}
-          target={{
-            id: 'galilee-miracle-plaque',
-            type: 'world_plaque',
-            title: 'The Miraculous Catch of Fish',
-            prompt: 'Press E to Read Luke 5:4–7',
-            subtitle: 'Luke 5:1–11 · Launch Out Into the Deep',
-            priority: 3,
-          }}
-          onInteract={() => openBookReader('Luke', 5, 4)}
-        >
-          <mesh>
-            <planeGeometry args={[0.72, 0.36]} />
-            <meshStandardMaterial map={miracleSignTex} roughness={0.38} />
-          </mesh>
-        </Interactable>
-      </group>
+      <StoneScriptureMonument
+        id="galilee-miracle-plaque"
+        position={[6.9, 0, 0.9]}
+        rotationY={-0.55}
+        title="The Miraculous Catch of Fish"
+        prompt="Press E to Read Luke 5:4–7"
+        subtitle="Luke 5:1–11 · Launch Out Into the Deep"
+        signLine1="LUKE 5:4"
+        signLine2="Launch Out Into the Deep"
+        priority={3}
+        onInteract={() => openBookReader('Luke', 5, 4)}
+      />
 
       {/* Stone Context Monument — Sermon on the Mount (Matt 5:1–12) */}
-      <group position={[-10.4, 0, 9.9]} rotation={[0, 0.62, 0]}>
-        <CuboidCollider args={[0.5, 0.75, 0.4]} position={[0, 0.75, 0]} />
-        <mesh position={[0, 0.1, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.08, 0.2, 0.76]} />
-          <meshStandardMaterial color="#cbbba0" roughness={0.64} />
-        </mesh>
-        <mesh position={[0, 0.8, 0]} castShadow>
-          <boxGeometry args={[0.86, 1.24, 0.46]} />
-          <meshStandardMaterial color="#dfd2b8" roughness={0.56} />
-        </mesh>
-        <Interactable
-          position={[0, 1.0, 0.245]}
-          target={{
-            id: 'galilee-sermon-plaque',
-            type: 'world_plaque',
-            title: 'The Sermon on the Mount',
-            prompt: 'Press E to Read Matthew 5:1–12',
-            subtitle: 'The Beatitudes · Matthew 5',
-            priority: 3,
-          }}
-          onInteract={() => openBookReader('Matt', 5, 1)}
-        >
-          <mesh>
-            <planeGeometry args={[0.72, 0.36]} />
-            <meshStandardMaterial map={sermonSignTex} roughness={0.38} />
-          </mesh>
-        </Interactable>
-      </group>
+      <StoneScriptureMonument
+        id="galilee-sermon-plaque"
+        position={[-10.4, 0, 9.9]}
+        rotationY={0.62}
+        title="The Sermon on the Mount"
+        prompt="Press E to Read Matthew 5:1–12"
+        subtitle="The Beatitudes · Matthew 5"
+        signLine1="MATTHEW 5:1–12"
+        signLine2="The Sermon on the Mount"
+        priority={3}
+        onInteract={() => openBookReader('Matt', 5, 1)}
+      />
 
       {/* 4 RIGHT-SIDE-UP GOSPEL PEDESTAL BOOKS ON THE SHORE PLAZA */}
       {GOSPEL_PEDESTALS.map((gp) => {
@@ -644,11 +568,13 @@ export const GalileeScene: React.FC = () => {
           <bufferAttribute attach="attributes-position" args={[mistPositions, 3]} />
         </bufferGeometry>
         <pointsMaterial
+          map={getSoftParticleTexture()}
           color="#fff4d8"
-          size={0.075}
+          size={0.17}
           transparent
-          opacity={0.5}
+          opacity={0.58}
           depthWrite={false}
+          blending={THREE.AdditiveBlending}
         />
       </points>
 

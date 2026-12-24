@@ -28,6 +28,7 @@ import {
   getMarbleCompassTexture,
   getPaperEdgesTexture,
   getSignageTexture,
+  getSoftParticleTexture,
   getWalnutWoodTexture,
 } from '../proceduralTextures';
 
@@ -2072,6 +2073,7 @@ export const BookWorldScene: React.FC<{ config: BookWorldConfig }> = ({
           />
         </bufferGeometry>
         <pointsMaterial
+          map={getSoftParticleTexture()}
           color={
             config.particles === 'embers'
               ? '#ffb85c'
@@ -2081,10 +2083,11 @@ export const BookWorldScene: React.FC<{ config: BookWorldConfig }> = ({
                   ? '#fff7d4'
                   : '#fff1be'
           }
-          size={config.particles === 'stars' ? 0.11 : 0.075}
+          size={config.particles === 'stars' ? 0.22 : 0.16}
           transparent
-          opacity={0.72}
+          opacity={0.78}
           depthWrite={false}
+          blending={THREE.AdditiveBlending}
         />
       </points>
 

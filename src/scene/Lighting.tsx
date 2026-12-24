@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import { resolveGraphicsQuality } from '../utils/graphicsQuality';
+import { getSoftParticleTexture } from './proceduralTextures';
 
 export const LibraryLighting: React.FC = () => {
   const quality = resolveGraphicsQuality(
@@ -228,11 +229,13 @@ export const LibraryLighting: React.FC = () => {
       {/* Floating Golden Dust Motes */}
       <points ref={dustRef} geometry={dustGeometry}>
         <pointsMaterial
+          map={getSoftParticleTexture()}
           color="#fae3b7"
-          size={0.055}
+          size={0.12}
           transparent
-          opacity={0.46}
+          opacity={0.58}
           depthWrite={false}
+          blending={THREE.AdditiveBlending}
         />
       </points>
     </>

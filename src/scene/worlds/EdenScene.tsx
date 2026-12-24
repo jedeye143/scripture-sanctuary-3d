@@ -18,9 +18,11 @@ import {
   getMarbleCompassTexture,
   getPaperEdgesTexture,
   getSignageTexture,
+  getSoftParticleTexture,
   getWalnutWoodTexture,
 } from '../proceduralTextures';
 import { ReturnPortalArch } from './ReturnPortalArch';
+import { StoneScriptureMonument } from './StoneScriptureMonument';
 
 // =========================================================================
 // SHARED SKY DOME (Warm Golden Dawn Gradient — zero external downloads)
@@ -801,14 +803,6 @@ export const EdenScene: React.FC = () => {
     () => getSignageTexture('GARDEN OF EDEN', 'GENESIS 2 · THE TREE OF LIFE'),
     [],
   );
-  const knowledgeSignTex = useMemo(
-    () => getSignageTexture('GENESIS 2:16–17', 'The Tree of Knowledge'),
-    [],
-  );
-  const riversSignTex = useMemo(
-    () => getSignageTexture('GENESIS 2:10–14', 'The Four Rivers of Eden'),
-    [],
-  );
 
   // Floating golden dawn pollen motes
   const pollenPositions = useMemo(() => {
@@ -1088,91 +1082,44 @@ export const EdenScene: React.FC = () => {
       <TreeOfLife barkTex={barkTex} leafTex={leafTex} />
 
       {/* Interactive Genesis 2 Scripture Plaque at Base of Tree */}
-      <Interactable
-        position={[0, 1.05, -2.15]}
-        target={{
-          id: 'eden-genesis-marker',
-          type: 'world_plaque',
-          title: 'The Garden Eastward in Eden',
-          prompt: 'Press E to Read Genesis 2',
-          subtitle: 'Genesis 2:8–15 · The River & Tree of Life',
-          priority: 4,
-        }}
+      <StoneScriptureMonument
+        id="eden-genesis-marker"
+        position={[0, 0, -2.35]}
+        title="The Garden Eastward in Eden"
+        prompt="Press E to Read Genesis 2"
+        subtitle="Genesis 2:8–15 · The River & Tree of Life"
+        signLine1="GENESIS 2:8–9"
+        signLine2="The Tree of Life"
         onInteract={() => openBookReader('Gen', 2, 8)}
-      >
-        <CuboidCollider args={[0.5, 0.55, 0.3]} />
-        <mesh castShadow>
-          <boxGeometry args={[0.92, 1.2, 0.38]} />
-          <meshStandardMaterial color="#d6c8ad" roughness={0.62} />
-        </mesh>
-        <mesh position={[0, 0.24, 0.205]}>
-          <planeGeometry args={[0.78, 0.38]} />
-          <meshStandardMaterial
-            map={getSignageTexture('GENESIS 2:8–9', 'The Tree of Life')}
-            roughness={0.38}
-          />
-        </mesh>
-      </Interactable>
+      />
 
       {/* Second Marker — The Tree of Knowledge (Gen 2:16–17) behind the trunk */}
-      <group position={[0.95, 0, -7.0]} rotation={[0, -0.35, 0]}>
-        <CuboidCollider args={[0.5, 0.55, 0.3]} position={[0, 0.55, 0]} />
-        <mesh position={[0, 0.1, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.92, 0.2, 0.7]} />
-          <meshStandardMaterial color="#b8a78c" roughness={0.64} />
-        </mesh>
-        <Interactable
-          position={[0, 0.95, 0.2]}
-          target={{
-            id: 'eden-knowledge-marker',
-            type: 'world_plaque',
-            title: 'The Tree of Knowledge — Command & Consequence',
-            prompt: 'Press E to Read Genesis 2:16–17',
-            subtitle: 'The First Divine Boundary',
-            priority: 3,
-          }}
-          onInteract={() => openBookReader('Gen', 2, 16)}
-        >
-          <mesh castShadow>
-            <boxGeometry args={[0.92, 1.2, 0.38]} />
-            <meshStandardMaterial color="#d6c8ad" roughness={0.62} />
-          </mesh>
-          <mesh position={[0, 0.24, 0.205]}>
-            <planeGeometry args={[0.78, 0.38]} />
-            <meshStandardMaterial map={knowledgeSignTex} roughness={0.38} />
-          </mesh>
-        </Interactable>
-      </group>
+      <StoneScriptureMonument
+        id="eden-knowledge-marker"
+        position={[0.95, 0, -7.0]}
+        rotationY={-0.35}
+        title="The Tree of Knowledge — Command & Consequence"
+        prompt="Press E to Read Genesis 2:16–17"
+        subtitle="The First Divine Boundary"
+        signLine1="GENESIS 2:16–17"
+        signLine2="The Tree of Knowledge"
+        priority={3}
+        onInteract={() => openBookReader('Gen', 2, 16)}
+      />
 
       {/* Third Marker — The Four Rivers of Eden (Gen 2:10–14) on the east bank */}
-      <group position={[8.7, 0, -9.8]} rotation={[0, -0.85, 0]}>
-        <CuboidCollider args={[0.5, 0.55, 0.3]} position={[0, 0.55, 0]} />
-        <mesh position={[0, 0.1, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.92, 0.2, 0.7]} />
-          <meshStandardMaterial color="#b8a78c" roughness={0.64} />
-        </mesh>
-        <Interactable
-          position={[0, 0.95, 0.2]}
-          target={{
-            id: 'eden-rivers-marker',
-            type: 'world_plaque',
-            title: 'The Four Rivers — Pishon, Gihon, Tigris & Euphrates',
-            prompt: 'Press E to Read Genesis 2:10–14',
-            subtitle: 'The River That Watered Paradise',
-            priority: 3,
-          }}
-          onInteract={() => openBookReader('Gen', 2, 10)}
-        >
-          <mesh castShadow>
-            <boxGeometry args={[0.92, 1.2, 0.38]} />
-            <meshStandardMaterial color="#d6c8ad" roughness={0.62} />
-          </mesh>
-          <mesh position={[0, 0.24, 0.205]}>
-            <planeGeometry args={[0.78, 0.38]} />
-            <meshStandardMaterial map={riversSignTex} roughness={0.38} />
-          </mesh>
-        </Interactable>
-      </group>
+      <StoneScriptureMonument
+        id="eden-rivers-marker"
+        position={[8.7, 0, -9.8]}
+        rotationY={-0.85}
+        title="The Four Rivers — Pishon, Gihon, Tigris & Euphrates"
+        prompt="Press E to Read Genesis 2:10–14"
+        subtitle="The River That Watered Paradise"
+        signLine1="GENESIS 2:10–14"
+        signLine2="The Four Rivers of Eden"
+        priority={3}
+        onInteract={() => openBookReader('Gen', 2, 10)}
+      />
 
       {/* 4 PROMINENT SANCTUARY BOOK PEDESTALS AROUND THE TREE OF LIFE */}
       <EdenBookPedestal
@@ -1273,11 +1220,13 @@ export const EdenScene: React.FC = () => {
           />
         </bufferGeometry>
         <pointsMaterial
+          map={getSoftParticleTexture()}
           color="#fff1be"
-          size={0.075}
+          size={0.16}
           transparent
-          opacity={0.62}
+          opacity={0.68}
           depthWrite={false}
+          blending={THREE.AdditiveBlending}
         />
       </points>
 

@@ -150,14 +150,19 @@ export const BibleBookObject: React.FC<BibleBookObjectProps> = ({ book }) => {
               bookName: book.name,
               color: book.color,
               chapter: 1,
-              worldPos: [book.position[0], 1.09, book.position[2]],
+              worldPos: [book.position[0], 1.16, book.position[2]],
               rotationY: book.rotationY,
               kind: 'pedestal',
             })
           }
-          position={[0, 1.09, 0]}
+          position={[0, 1.16, 0]}
         >
-          <group ref={bookMeshRef} rotation={[0.36, 0, 0]} visible={!isPickedUp}>
+          {/* Angled brass reading rest clearing the pedestal top plate */}
+          <mesh position={[0, -0.058, 0.005]} rotation={[0.22, 0, 0]}>
+            <boxGeometry args={[0.45, 0.024, 0.52]} />
+            <meshStandardMaterial color="#8a6529" metalness={0.6} roughness={0.35} />
+          </mesh>
+          <group ref={bookMeshRef} rotation={[0.22, 0, 0]} visible={!isPickedUp}>
             {/* Main leather cover board */}
             <mesh castShadow>
               <boxGeometry args={[0.46, 0.092, 0.58]} />

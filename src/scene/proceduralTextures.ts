@@ -1248,3 +1248,218 @@ export function getEdenMeadowTexture(): THREE.CanvasTexture {
 
   return finalizeTexture(key, canvas, 10, 10);
 }
+
+/**
+ * Soft radial glow sprite for <pointsMaterial map={...}> so dust, mist,
+ * pollen, stars, and rain haze never render as hard square quads.
+ */
+export function getSoftParticleTexture(): THREE.CanvasTexture {
+  const key = 'soft_particle_v1';
+  const hit = textureCache.get(key);
+  if (hit) return hit;
+
+  const [canvas, ctx] = createCanvas(64, 64);
+  ctx.clearRect(0, 0, 64, 64);
+  const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 31);
+  grad.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+  grad.addColorStop(0.28, 'rgba(255, 252, 240, 0.78)');
+  grad.addColorStop(0.62, 'rgba(255, 248, 228, 0.22)');
+  grad.addColorStop(1.0, 'rgba(255, 248, 228, 0.0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  textureCache.set(key, tex);
+  return tex;
+}
+
+/**
+ * Warm sunlit planked cedar / gopher-wood ship hull planking with seams,
+ * wood grain fibers, subtle caulked joints, and iron/bronze trenails.
+ */
+export function getGopherWoodTexture(): THREE.CanvasTexture {
+  const key = 'gopher_wood_v1';
+  const hit = textureCache.get(key);
+  if (hit) return hit;
+
+  const [canvas, ctx] = createCanvas(512, 512);
+  ctx.fillStyle = '#8b5a34';
+  ctx.fillRect(0, 0, 512, 512);
+
+  const planks = 12;
+  const plankH = 512 / planks;
+  const tones = ['#96643a', '#865630', '#a06c42', '#7d4f2b', '#8e5d36'];
+
+  for (let p = 0; p < planks; p++) {
+    const y = p * plankH;
+    ctx.fillStyle = tones[p % tones.length];
+    ctx.fillRect(0, y + 1, 512, plankH - 2);
+
+    // Subtle sunlit upper bevel & shaded lower edge
+    ctx.fillStyle = 'rgba(245, 200, 145, 0.14)';
+    ctx.fillRect(0, y + 1, 512, 4);
+    ctx.fillStyle = 'rgba(30, 16, 8, 0.35)';
+    ctx.fillRect(0, y + plankH - 3, 512, 3);
+
+    // Wood grain streaks
+    for (let g = 0; g < 16; g++) {
+      const gy = y + 4 + ((g * 19 + p * 7) % Math.max(8, plankH - 8));
+      ctx.strokeStyle =
+        g % 3 === 0 ? 'rgba(54, 28, 12, 0.24)' : 'rgba(218, 168, 108, 0.15)';
+      ctx.lineWidth = g % 4 === 0 ? 1.8 : 1.0;
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      for (let x = 64; x <= 512; x += 64) {
+        const wave = Math.sin((x + p * 47 + g * 23) * 0.025) * 2.2;
+        ctx.lineTo(x, gy + wave);
+      }
+      ctx.stroke();
+    }
+
+    // Staggered vertical butt-joints and bronze trenails
+    const jointCount = 2 + (p % 2);
+    for (let j = 0; j < jointCount; j++) {
+      const jx = (((p * 173 + j * 241) % 460) + 26);
+      ctx.strokeStyle = 'rgba(28, 14, 6, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(jx, y);
+      ctx.lineTo(jx, y + plankH);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(42, 24, 12, 0.65)';
+      ctx.beginPath();
+      ctx.arc(jx - 8, y + plankH * 0.32, 2.2, 0, Math.PI * 2);
+      ctx.arc(jx - 8, y + plankH * 0.68, 2.2, 0, Math.PI * 2);
+      ctx.arc(jx + 8, y + plankH * 0.32, 2.2, 0, Math.PI * 2);
+      ctx.arc(jx + 8, y + plankH * 0.68, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  return finalizeTexture(key, canvas, 2, 1);
+}
+
+/**
+ * Reticulated giraffe hide with warm cream lines and organic chestnut blotches.
+ */
+export function getGiraffeCoatTexture(): THREE.CanvasTexture {
+  const key = 'giraffe_coat_v1';
+  const hit = textureCache.get(key);
+  if (hit) return hit;
+
+  const [canvas, ctx] = createCanvas(256, 256);
+  ctx.fillStyle = '#ebd09a';
+  ctx.fillRect(0, 0, 256, 256);
+
+  // Voronoi-style organic chestnut patches using seeded jittered cells
+  const grid = 6;
+  const cell = 256 / grid;
+  const pts: Array<[number, number]> = [];
+  for (let gy = 0; gy < grid; gy++) {
+    for (let gx = 0; gx < grid; gx++) {
+      const seed = (gx * 37 + gy * 73) % 100;
+      const ox = (seed / 100 - 0.5) * cell * 0.52;
+      const oy = (((seed * 19) % 100) / 100 - 0.5) * cell * 0.52;
+      pts.push([gx * cell + cell * 0.5 + ox, gy * cell + cell * 0.5 + oy]);
+    }
+  }
+
+  const patchColors = ['#8f4e22', '#7a411b', '#9f5a28', '#83471e'];
+  pts.forEach(([cx, cy], idx) => {
+    const r = cell * (0.36 + ((idx * 17) % 10) * 0.012);
+    ctx.fillStyle = patchColors[idx % patchColors.length];
+    ctx.beginPath();
+    const sides = 7;
+    for (let s = 0; s < sides; s++) {
+      const a = (s / sides) * Math.PI * 2 + (idx % 5) * 0.25;
+      const rr = r * (0.82 + (((idx + s * 13) % 7) / 7) * 0.28);
+      const px = cx + Math.cos(a) * rr;
+      const py = cy + Math.sin(a) * rr;
+      if (s === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+  });
+
+  // Soft warm coat highlight wash
+  ctx.fillStyle = 'rgba(255, 232, 185, 0.1)';
+  ctx.fillRect(0, 0, 256, 256);
+
+  return finalizeTexture(key, canvas, 2, 2);
+}
+
+/**
+ * Weathered leathery elephant hide with subtle skin folds and pores.
+ */
+export function getElephantSkinTexture(): THREE.CanvasTexture {
+  const key = 'elephant_skin_v1';
+  const hit = textureCache.get(key);
+  if (hit) return hit;
+
+  const [canvas, ctx] = createCanvas(256, 256);
+  ctx.fillStyle = '#73767a';
+  ctx.fillRect(0, 0, 256, 256);
+
+  // Subtle dusty-warm variation patches
+  for (let i = 0; i < 42; i++) {
+    const x = (i * 61) % 256;
+    const y = (i * 89) % 256;
+    const r = 18 + (i % 24);
+    ctx.fillStyle =
+      i % 2 === 0 ? 'rgba(138, 134, 126, 0.16)' : 'rgba(66, 68, 72, 0.18)';
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Creased leather wrinkles
+  for (let w = 0; w < 64; w++) {
+    const y = (w * 13) % 256;
+    const x0 = (w * 53) % 220;
+    const len = 36 + (w % 45);
+    ctx.strokeStyle =
+      w % 3 === 0 ? 'rgba(42, 43, 46, 0.34)' : 'rgba(165, 166, 162, 0.16)';
+    ctx.lineWidth = w % 5 === 0 ? 1.8 : 1.0;
+    ctx.beginPath();
+    ctx.moveTo(x0, y);
+    ctx.quadraticCurveTo(x0 + len * 0.5, y + ((w % 3) - 1) * 4, x0 + len, y + 1);
+    ctx.stroke();
+  }
+
+  return finalizeTexture(key, canvas, 2, 2);
+}
+
+/**
+ * Warm russet-fawn deer coat with soft fur grain and subtle dorsal depth.
+ */
+export function getDeerCoatTexture(): THREE.CanvasTexture {
+  const key = 'deer_coat_v1';
+  const hit = textureCache.get(key);
+  if (hit) return hit;
+
+  const [canvas, ctx] = createCanvas(256, 256);
+  const grad = ctx.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#7a5031');
+  grad.addColorStop(0.5, '#9d6c45');
+  grad.addColorStop(1, '#c7a47c');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 256);
+
+  for (let i = 0; i < 420; i++) {
+    const x = (i * 47) % 256;
+    const y = (i * 71) % 256;
+    ctx.strokeStyle =
+      i % 2 === 0 ? 'rgba(220, 185, 140, 0.16)' : 'rgba(72, 42, 22, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 8, y + ((i % 3) - 1) * 1.5);
+    ctx.stroke();
+  }
+
+  return finalizeTexture(key, canvas, 1, 1);
+}

@@ -6,7 +6,7 @@ import { audioService } from '../services/audioService';
 import { useGameStore } from '../stores/useGameStore';
 import type { InteractableTarget } from '../types';
 import { Interactable } from './InteractableContext';
-import { getSignageTexture } from './proceduralTextures';
+import { getSignageTexture, getSoftParticleTexture } from './proceduralTextures';
 
 interface CatalogPortalProps {
   id: string;
@@ -180,12 +180,14 @@ export const CatalogPortal: React.FC<CatalogPortalProps> = ({
         </mesh>
         <points geometry={starGeo}>
           <pointsMaterial
+            map={getSoftParticleTexture()}
             color="#ffe9b0"
-            size={0.045}
+            size={0.09}
             sizeAttenuation
             transparent
-            opacity={0.9}
+            opacity={0.95}
             depthWrite={false}
+            blending={THREE.AdditiveBlending}
           />
         </points>
 

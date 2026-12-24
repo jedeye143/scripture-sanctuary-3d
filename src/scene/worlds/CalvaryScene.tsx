@@ -16,9 +16,11 @@ import {
   getEdenLeafTexture,
   getPaperEdgesTexture,
   getSignageTexture,
+  getSoftParticleTexture,
   getWalnutWoodTexture,
 } from '../proceduralTextures';
 import { ReturnPortalArch } from './ReturnPortalArch';
+import { StoneScriptureMonument } from './StoneScriptureMonument';
 
 const CALVARY_SKY_VERT = /* glsl */ `
   varying vec3 vWorldPos;
@@ -129,16 +131,8 @@ export const CalvaryScene: React.FC = () => {
   const walnutTex = useMemo(() => getWalnutWoodTexture(), []);
   const paperTex = useMemo(() => getPaperEdgesTexture(), []);
 
-  const crossPlaqueTex = useMemo(
-    () => getSignageTexture('JOHN 19:30', 'It Is Finished'),
-    [],
-  );
   const tombPlaqueTex = useMemo(
     () => getSignageTexture('LUKE 24:6', 'He Is Not Here; He Is Risen'),
-    [],
-  );
-  const isaiahPlaqueTex = useMemo(
-    () => getSignageTexture('ISAIAH 53:5', 'Wounded For Our Transgressions'),
     [],
   );
 
@@ -295,30 +289,18 @@ export const CalvaryScene: React.FC = () => {
       </group>
 
       {/* Calvary Scripture Monument */}
-      <group position={[0, 0, -0.8]}>
-        <CuboidCollider args={[0.5, 0.65, 0.35]} position={[0, 0.65, 0]} />
-        <mesh position={[0, 0.6, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.05, 1.2, 0.44]} />
-          <meshStandardMaterial color="#b8a68a" roughness={0.68} />
-        </mesh>
-        <Interactable
-          position={[0, 0.82, 0.24]}
-          target={{
-            id: 'calvary-cross-plaque',
-            type: 'world_plaque',
-            title: 'It Is Finished — Golgotha',
-            prompt: 'Press E to Read John 19:30',
-            subtitle: 'John 19:17–30 · The Crucifixion',
-            priority: 4,
-          }}
-          onInteract={() => openBookReader('John', 19, 17)}
-        >
-          <mesh>
-            <planeGeometry args={[0.88, 0.4]} />
-            <meshStandardMaterial map={crossPlaqueTex} roughness={0.4} />
-          </mesh>
-        </Interactable>
-      </group>
+      <StoneScriptureMonument
+        id="calvary-cross-plaque"
+        position={[0, 0, -0.8]}
+        title="It Is Finished — Golgotha"
+        prompt="Press E to Read John 19:30"
+        subtitle="John 19:17–30 · The Crucifixion"
+        signLine1="JOHN 19:30"
+        signLine2="It Is Finished"
+        stoneColor="#c4b296"
+        baseColor="#96856d"
+        onInteract={() => openBookReader('John', 19, 17)}
+      />
 
       {/* =======================================================
           GARDEN ROCK-CUT EMPTY TOMB (East Side, Radiant Dawn)
@@ -375,36 +357,25 @@ export const CalvaryScene: React.FC = () => {
       </group>
 
       {/* Isaiah 53 Prophecy Monument (West Side) */}
-      <group position={[-7.8, 0, -2.5]} rotation={[0, 0.72, 0]}>
-        <CuboidCollider args={[0.55, 0.7, 0.35]} position={[0, 0.7, 0]} />
-        <mesh position={[0, 0.7, 0]} castShadow>
-          <boxGeometry args={[1.0, 1.4, 0.44]} />
-          <meshStandardMaterial color="#c9baa0" roughness={0.66} />
-        </mesh>
-        <Interactable
-          position={[0, 0.92, 0.24]}
-          target={{
-            id: 'calvary-isaiah-plaque',
-            type: 'world_plaque',
-            title: 'The Suffering Servant Prophecy',
-            prompt: 'Press E to Read Isaiah 53',
-            subtitle: 'Isaiah 53:5 · Foretold Centuries Before',
-            priority: 4,
-          }}
-          onInteract={() =>
-            openPlaque({
-              title: 'Isaiah 53:5',
-              reference: 'Isaiah 53:5 (KJV)',
-              body: 'But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed.',
-            })
-          }
-        >
-          <mesh>
-            <planeGeometry args={[0.86, 0.38]} />
-            <meshStandardMaterial map={isaiahPlaqueTex} roughness={0.4} />
-          </mesh>
-        </Interactable>
-      </group>
+      <StoneScriptureMonument
+        id="calvary-isaiah-plaque"
+        position={[-7.8, 0, -2.5]}
+        rotationY={0.72}
+        title="The Suffering Servant Prophecy"
+        prompt="Press E to Read Isaiah 53"
+        subtitle="Isaiah 53:5 · Foretold Centuries Before"
+        signLine1="ISAIAH 53:5"
+        signLine2="Wounded for Our Transgressions"
+        stoneColor="#c9baa0"
+        baseColor="#9c8c72"
+        onInteract={() =>
+          openPlaque({
+            title: 'Isaiah 53:5',
+            reference: 'Isaiah 53:5 (KJV)',
+            body: 'But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed.',
+          })
+        }
+      />
 
       {/* 4 Gospel Passion & Resurrection Pedestals (Right-Side-Up) */}
       {GOSPEL_PEDESTALS.map((gp) => {
@@ -424,7 +395,7 @@ export const CalvaryScene: React.FC = () => {
             description: meta?.description,
           },
         );
-        const worldPos: [number, number, number] = [gp.pos[0], 1.16, gp.pos[2]];
+        const worldPos: [number, number, number] = [gp.pos[0], 1.27, gp.pos[2]];
         return (
           <group key={gp.id} position={gp.pos} rotation={[0, gp.ry, 0]}>
             <CuboidCollider args={[0.42, 0.55, 0.42]} position={[0, 0.55, 0]} />
@@ -441,7 +412,7 @@ export const CalvaryScene: React.FC = () => {
               <meshStandardMaterial color="#b38b43" metalness={0.68} roughness={0.28} />
             </mesh>
             <Interactable
-              position={[0, 1.16, 0]}
+              position={[0, 1.27, 0]}
               target={{
                 id: gp.id,
                 type: 'book',
@@ -470,7 +441,12 @@ export const CalvaryScene: React.FC = () => {
                 })
               }
             >
-              <group rotation={[0.36, 0, 0]} visible={!isPickedUp}>
+              {/* Angled brass reading rest clearing the top plate */}
+              <mesh position={[0, -0.056, 0.005]} rotation={[0.22, 0, 0]}>
+                <boxGeometry args={[0.42, 0.024, 0.48]} />
+                <meshStandardMaterial color="#8a6529" metalness={0.6} roughness={0.35} />
+              </mesh>
+              <group rotation={[0.22, 0, 0]} visible={!isPickedUp}>
                 <mesh castShadow>
                   <boxGeometry args={[0.42, 0.085, 0.54]} />
                   <meshStandardMaterial color={meta?.color ?? '#6a3822'} roughness={0.46} />
@@ -566,11 +542,13 @@ export const CalvaryScene: React.FC = () => {
           <bufferAttribute attach="attributes-position" args={[motePositions, 3]} />
         </bufferGeometry>
         <pointsMaterial
+          map={getSoftParticleTexture()}
           color="#ffe6ad"
-          size={0.07}
+          size={0.15}
           transparent
-          opacity={0.55}
+          opacity={0.62}
           depthWrite={false}
+          blending={THREE.AdditiveBlending}
         />
       </points>
 
