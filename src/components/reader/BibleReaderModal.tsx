@@ -124,16 +124,22 @@ function paginateVerses(
   if (verses.length === 0) return [[]];
 
   const pageW = isTwoPage ? spreadW / 2 : spreadW;
-  const isCompactPage = pageW < 300;
-  // Scale effective font size down slightly on narrow portrait phone pages so lines stay comfortable
-  const effFont = isCompactPage ? Math.max(10.5, fontSize * 0.68) : fontSize;
-  const horizPad = isCompactPage ? 22 : pageW < 420 ? 64 : 104;
-  const textW = Math.max(110, pageW - horizPad);
-  const charsPerLine = Math.max(16, Math.floor(textW / (effFont * 0.47)));
-  const linePx = effFont * (isCompactPage ? 1.52 : 1.72);
-  // Account for padding + running header + footer + safety margin
-  const bodyHeight = Math.max(180, spreadH - (isCompactPage ? 96 : 134));
-  const firstPageHeight = Math.max(120, bodyHeight - (isCompactPage ? 74 : 118));
+  const isMobileSingle = !isTwoPage;
+  // Match actual rendered mobile CSS: clamp(14px, 4vw, fontSize) with tight padding & leading-1.48
+  const effFont = isMobileSingle
+    ? Math.min(fontSize, Math.max(14, (spreadW * 4) / 100))
+    : fontSize;
+  const horizPad = isMobileSingle ? 36 : pageW < 420 ? 52 : 96;
+  const textW = Math.max(140, pageW - horizPad);
+  const charsPerLine = Math.max(20, Math.floor(textW / (effFont * 0.445)));
+  const linePx = effFont * (isMobileSingle ? 1.48 : 1.72);
+  // Match actual rendered header (~28px) + footer (~36px) + vertical padding (~20px) on mobile
+  const bodyHeight = Math.max(200, spreadH - (isMobileSingle ? 86 : 126));
+  const firstPageHeight = Math.max(
+    140,
+    bodyHeight - (isMobileSingle ? 68 : 112),
+  );
+  const verseGap = isMobileSingle ? 8 : 16;
 
   const pages: BibleVerse[][] = [];
   let current: BibleVerse[] = [];
@@ -142,13 +148,12 @@ function paginateVerses(
   for (let i = 0; i < verses.length; i++) {
     const v = verses[i];
     const isDropCapVerse = pages.length === 0 && v.number === 1;
-    const effectiveChars =
-      v.text.length + (isDropCapVerse ? 24 : 5);
+    const effectiveChars = v.text.length + (isDropCapVerse ? 12 : 4);
     const lines = Math.max(
       isDropCapVerse ? 2 : 1,
       Math.ceil(effectiveChars / charsPerLine),
     );
-    const cost = lines * linePx + 18;
+    const cost = lines * linePx + verseGap;
     const limit = pages.length === 0 ? firstPageHeight : bodyHeight;
     if (current.length > 0 && used + cost > limit) {
       pages.push(current);
