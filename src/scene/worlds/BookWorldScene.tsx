@@ -246,13 +246,25 @@ function buildWorldLayout(config: BookWorldConfig): WorldLayout {
     return [fx, fz] as [number, number];
   });
 
-  // --- Grove trees: rotated ring with per-tree scale jitter ---
+  // --- Grove trees: rotated ring with strict clearance around walkway, title arch & return portal ---
   const tSpin = rand(-Math.PI, Math.PI);
   const trees = BOOK_WORLD_TREE_POSITIONS.map(([tx, tz, sc]) => {
     const a = Math.atan2(tz, tx) + tSpin + rand(-0.05, 0.05);
-    const r = Math.max(6, Math.hypot(tx, tz) + rand(-1.5, 1.5));
+    const r = Math.max(8.5, Math.hypot(tx, tz) + rand(-1.2, 1.5));
+    let px = Math.cos(a) * r;
+    let pz = Math.sin(a) * r;
+    // Keep the entire entrance walkway, title arch, and return portal corridor completely clear
+    if (Math.abs(px) < 5.4 && pz > 3.5) {
+      px = px >= 0 ? Math.max(px, 6.8) : Math.min(px, -6.8);
+    }
+    // Keep clear of the centerpiece landmark plaza
+    if (Math.hypot(px, pz + 4.5) < 7.8) {
+      const ang = Math.atan2(pz + 4.5, px);
+      px = Math.cos(ang) * 8.6;
+      pz = Math.sin(ang) * 8.6 - 4.5;
+    }
     return {
-      pos: [Math.cos(a) * r, 0, Math.sin(a) * r] as [number, number, number],
+      pos: [px, 0, pz] as [number, number, number],
       sc: sc * rand(0.85, 1.15),
     };
   });
@@ -658,8 +670,9 @@ const DiscoveryMonument: React.FC<{
               />
             </mesh>
           </group>
-          <mesh position={[0, 1.55, 0]}>
-            <boxGeometry args={[0.88, 0.92, 0.88]} />
+          {/* Full-height invisible hitbox covering the plaque face AND lantern orb */}
+          <mesh position={[0, -0.35, 0.06]}>
+            <boxGeometry args={[1.05, 2.0, 1.05]} />
             <meshBasicMaterial transparent opacity={0} depthWrite={false} />
           </mesh>
         </group>
@@ -795,10 +808,16 @@ const KeyVerseMonument: React.FC<{ config: BookWorldConfig }> = ({ config }) => 
           roughness={0.3}
         />
       </mesh>
-      {/* Brass key-verse plaque on the front face */}
+      {/* Brass key-verse plaque on the front face (illuminated for readability) */}
       <mesh position={[0, 0.55, 0.37]}>
-        <planeGeometry args={[0.56, 0.2]} />
-        <meshStandardMaterial map={plaqueTex} roughness={0.38} />
+        <planeGeometry args={[0.58, 0.22]} />
+        <meshStandardMaterial
+          map={plaqueTex}
+          emissive="#ffecc4"
+          emissiveMap={plaqueTex}
+          emissiveIntensity={0.42}
+          roughness={0.35}
+        />
       </mesh>
       {/* Slender obelisk spire */}
       <mesh position={[0, 1.55, 0]} castShadow>
@@ -808,14 +827,6 @@ const KeyVerseMonument: React.FC<{ config: BookWorldConfig }> = ({ config }) => 
           emissive={config.palette.accentColor}
           emissiveIntensity={0.18}
           roughness={0.4}
-        />
-      </mesh>
-      <mesh position={[0, 2.28, 0]}>
-        <octahedronGeometry args={[0.14, 0]} />
-        <meshStandardMaterial
-          color={config.palette.accentColor}
-          metalness={0.7}
-          roughness={0.25}
         />
       </mesh>
       <Interactable
@@ -843,18 +854,27 @@ const KeyVerseMonument: React.FC<{ config: BookWorldConfig }> = ({ config }) => 
         }}
       >
         <group>
-          <mesh ref={beaconRef} position={[0, 2.35, 0]}>
-            <octahedronGeometry args={[0.24, 0]} />
-            <meshStandardMaterial
-              color={config.palette.accentColor}
-              emissive={config.palette.accentColor}
-              emissiveIntensity={1.4}
-              roughness={0.2}
-              metalness={0.5}
-            />
-          </mesh>
-          <mesh position={[0, 1.5, 0]}>
-            <boxGeometry args={[1.0, 2.4, 1.0]} />
+          <group ref={beaconRef} position={[0, 2.38, 0]}>
+            <mesh>
+              <sphereGeometry args={[0.16, 16, 14]} />
+              <meshStandardMaterial
+                color="#fff1cb"
+                emissive={config.palette.accentColor}
+                emissiveIntensity={1.5}
+                roughness={0.18}
+              />
+            </mesh>
+            <mesh rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.26, 0.02, 8, 28]} />
+              <meshStandardMaterial
+                color="#e2be70"
+                metalness={0.82}
+                roughness={0.22}
+              />
+            </mesh>
+          </group>
+          <mesh position={[0, 1.3, 0]}>
+            <boxGeometry args={[1.1, 2.6, 1.1]} />
             <meshBasicMaterial transparent opacity={0} depthWrite={false} />
           </mesh>
         </group>
@@ -1366,10 +1386,11 @@ const WorldRichDetails: React.FC<{
       {/* Low Carved Stone Sanctuary Perimeter Posts & Curbs */}
       {Array.from({ length: 12 }, (_, i) => {
         const ang = (i / 12) * Math.PI * 2;
-        if (Math.abs(Math.sin(ang - Math.PI / 2)) > 0.9 && Math.sin(ang) > 0) return null;
         const r = 17.5;
         const px = Math.cos(ang) * r;
         const pz = Math.sin(ang) * r - 1.5;
+        // Leave wide open clearance for the south entrance & return portal walkway
+        if (Math.abs(px) < 3.8 && pz > 8) return null;
         return (
           <group key={`perim-${i}`} position={[px, 0, pz]} rotation={[0, -ang, 0]}>
             <mesh position={[0, 0.55, 0]} castShadow>
